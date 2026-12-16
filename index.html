@@ -412,5 +412,310 @@ refresh();
 
 refresh();
 </script>
+  refresh();
+</script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const ibiDB = window.supabase.createClient(
+  'https://bdxxxezgsnntqnbzkoxu.supabase.co',
+  'sb_publishable_99S2WgzV5bQWuA4-9gWzTQ_K7v3f8th'
+);
+
+let onlineUser = null;
+let onlineGame = null;
+let mySide = 0;
+let searching = false;
+let onlineBusy = false;
+let onlineTimer = null;
+let onlineToken = 0;
+
+const hero = document.querySelector('.hero');
+
+hero.innerHTML = `
+  <small style="color:#8fffb6">● ONLINE</small>
+  <h2>Найти соперника</h2>
+  <p id="onlineStatus">Играй с реальными игроками</p>
+  <button class="wide" id="searchButton"
+    onclick="findOnline()">Найти игру</button>
+  <button class="wide secondary"
+    onclick="startGame('bot')">Тренировка с ботом</button>
+`;
+
+function onlineStatus(text) {
+  document.getElementById('onlineStatus').textContent = text;
+}
+
+async function connectOnline() {
+  let {data,error} = await ibiDB.auth.getSession();
+  if(error) throw error;
+
+  if(!data.session) {
+    const result = await ibiDB.auth.signInAnonymously();
+    if(result.error) throw result.error;
+    data = result.data;
+  }
+
+  onlineUser = data.session.user;
+
+  const profile = await ibiDB.from('players').upsert({
+    id: onlineUser.id,
+    username: user?.first_name || 'Игрок IBI',
+    avatar: user?.photo_url || ''
+  }, {onConflict:'id'});
+
+  if(profile.error) throw profile.error;
+}
+
+function stopOnline() {
+  onlineToken++;
+  searching = false;
+  clearTimeout(onlineTimer);
+  onlineTimer = null;
+  document.getElementById('searchButton').textContent =
+    'Найти игру';
+}
+
+async function findOnline() {
+  if(searching) {
+    stopOnline();
+    onlineStatus('Поиск остановлен');
+    return;
+  }
+
+  stopOnline();
+  const token = onlineToken;
+  searching = true;
+
+  document.getElementById('searchButton').textContent =
+    'Отменить поиск';
+
+  onlineStatus('Подключение к серверу...');
+
+  try {
+    await connectOnline();
+    if(token !== onlineToken) return;
+
+    async function search() {
+      if(token !== onlineToken) return;
+
+      try {
+        onlineStatus('🔎 Ищем соперника...');
+
+        const {data,error} =
+          await ibiDB.rpc('find_match');
+
+        if(token !== onlineToken) return;
+        if(error) throw error;
+
+        if(data) {
+          searching = false;
+          document.getElementById('searchButton').textContent =
+            'Найти игру';
+
+          await loadOnlineGame(data,token);
+        } else {
+          onlineTimer = setTimeout(search,2000);
+        }
+      } catch(e) {
+        if(token !== onlineToken) return;
+        stopOnline();
+        onlineStatus('Ошибка: '+e.message);
+      }
+    }
+
+    await search();
+
+  } catch(e) {
+    if(token !== onlineToken) return;
+    stopOnline();
+    onlineStatus('Ошибка: '+e.message);
+  }
+}
+
+async function loadOnlineGame(id,token) {
+  const {data,error} = await ibiDB
+    .from('games')
+    .select('*')
+    .eq('id',id)
+    .single();
+
+  if(token !== onlineToken) return;
+  if(error) throw error;
+
+  version++;
+  mode = 'online';
+  onlineGame = data;
+  mySide = data.player1 === onlineUser.id ? 1 : -1;
+
+  show('game');
+  syncOnline(data);
+
+  onlineStatus('Соперник найден!');
+  pollOnline(id,token);
+}
+
+function syncOnline(g) {
+  if(onlineGame && g.revision < onlineGame.revision) return;
+
+  onlineGame = g;
+  board = g.board;
+  turn = g.turn;
+  chain = !!g.chain;
+  blocked = new Set(g.blocked || []);
+  ended = g.status !== 'active';
+  selected = g.chain || null;
+
+  targets = chain && turn === mySide && !ended
+    ? legal() : [];
+
+  render();
+}
+
+async function pollOnline(id,token) {
+  if(token !== onlineToken || mode !== 'online') return;
+
+  try {
+    if(!onlineBusy) {
+      const {data,error} = await ibiDB
+        .from('games')
+        .select('*')
+        .eq('id',id)
+        .single();
+
+      if(token !== onlineToken) return;
+      if(error) throw error;
+
+      if(!onlineBusy &&
+         data.revision !== onlineGame.revision) {
+        syncOnline(data);
+      }
+    }
+  } catch(e) {
+    if(token !== onlineToken) return;
+    document.getElementById('status').textContent =
+      'Переподключение...';
+  }
+
+  if(token === onlineToken && !ended) {
+    onlineTimer = setTimeout(
+      ()=>pollOnline(id,token),1200
+    );
+  }
+}
+
+const oldRender = render;
+
+render = function() {
+  oldRender();
+
+  if(mode !== 'online' || !onlineGame) return;
+
+  const el = document.getElementById('status');
+
+  if(ended) {
+    el.textContent = onlineGame.winner === onlineUser.id
+      ? '🏆 Ты победил!'
+      : 'Партия завершена';
+  } else {
+    el.textContent =
+      (mySide === 1 ? '⚪ Белые' : '⚫ Чёрные') +
+      ' · ' +
+      (turn === mySide ? 'Твой ход' : 'Ход соперника');
+  }
+
+  const cells = document.querySelectorAll('#board .cell');
+
+  cells.forEach((cell,i)=>{
+    cell.style.order = mySide === -1 ? 63-i : i;
+  });
+};
+
+const oldTap = tap;
+
+tap = function(r,c) {
+  if(mode !== 'online') {
+    oldTap(r,c);
+    return;
+  }
+
+  if(ended || onlineBusy || turn !== mySide) return;
+
+  const move = targets.find(x=>x.r===r && x.c===c);
+
+  if(move) {
+    sendOnlineMove(move);
+    return;
+  }
+
+  if(chain) return;
+
+  if(Math.sign(board[r][c]) === mySide) {
+    selected = [r,c];
+    targets = legal().filter(x=>
+      x.from[0]===r && x.from[1]===c
+    );
+    render();
+  }
+};
+
+async function sendOnlineMove(move) {
+  if(onlineBusy || !onlineGame) return;
+
+  onlineBusy = true;
+  const token = onlineToken;
+
+  try {
+    const {data,error} = await ibiDB.rpc(
+      'ibi_make_move',{
+        p_game:onlineGame.id,
+        p_revision:onlineGame.revision,
+        p_from:move.from,
+        p_to:[move.r,move.c]
+      }
+    );
+
+    if(token !== onlineToken) return;
+    if(error) throw error;
+
+    syncOnline(data);
+
+  } catch(e) {
+    if(token === onlineToken) {
+      alert('Ошибка хода: '+e.message);
+    }
+  } finally {
+    onlineBusy = false;
+  }
+}
+
+const oldStart = startGame;
+
+startGame = function(m) {
+  stopOnline();
+
+  if(m === 'online') {
+    show('home');
+    findOnline();
+    return;
+  }
+
+  onlineGame = null;
+  mySide = 0;
+  oldStart(m);
+};
+
+const oldShow = show;
+
+show = function(id) {
+  if(id !== 'game' && (mode === 'online' || searching)) {
+    stopOnline();
+  }
+
+  oldShow(id);
+};
+
+</script>
+</body>
+</html>
 </body>
 </html>
