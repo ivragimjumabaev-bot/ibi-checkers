@@ -108,7 +108,15 @@ border-radius:10px;overflow:hidden;
 }
 .progress div{height:100%;background:#956aff}
 </style>
-</head>
+<style>
+#duelOverlay[hidden]{display:none} #duelOverlay{position:fixed;inset:0;background:#000a;z-index:100;display:flex;align-items:flex-end;justify-content:center;padding:16px;padding-bottom:calc(16px + env(safe-area-inset-bottom));backdrop-filter:blur(5px)}
+.duelSheet{width:100%;max-width:460px;background:#181c26;border:1px solid #343345;border-radius:28px;padding:24px;text-align:center;animation:duelIn .35s cubic-bezier(.2,.8,.2,1)} @keyframes duelIn{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}} .duelAvatar{margin:18px auto;width:88px;height:88px;border-radius:50%;background:#8054df;display:grid;place-items:center;overflow:hidden;font-size:30px;box-shadow:0 0 30px #9265f555}.duelAvatar img{width:100%;height:100%;object-fit:cover}.duelActions{display:flex;gap:10px;margin-top:18px}.duelActions button{flex:1}.duelBar{height:7px;background:#30333e;border-radius:10px;overflow:hidden;margin:20px 0 8px}.duelBar div{height:100%;background:#9968ff;transition:width .2s linear}.duelPlayer{display:flex;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #30333e}.duelPlayer div{flex:1;min-width:0;overflow-wrap:anywhere}.duelPlayer button{padding:10px;font-size:13px} #duelList{max-height:340px;overflow:auto} #duelSearch{width:100%;padding:12px;background:#101319;color:white;border:1px solid #343345;border-radius:12px;font-size:16px}
+</style>
+
+<style>
+body{background:radial-gradient(ellipse at 50% 0,#30204d 0,transparent 55%),#0c0b16;min-height:100vh;color:#f8f4ff}h1{letter-spacing:4px;text-shadow:0 0 24px #a56aff88}.card{background:linear-gradient(145deg,#252038,#171525);border-color:#49375d;box-shadow:0 8px 24px #0004}.hero{background:linear-gradient(125deg,#6734b0,#34205d 65%,#201a39);border:1px solid #a775ff66;box-shadow:0 10px 35px #803aff33}button{background:linear-gradient(145deg,#a875ff,#7042d6);box-shadow:0 4px 12px #0003;transition:transform .15s,filter .15s}button:active{transform:scale(.95);filter:brightness(1.25)}button.cell{box-shadow:none;transition:none}button.cell:active{transform:none}nav{background:#171325ed;backdrop-filter:blur(16px)}nav button{box-shadow:none}.page.active{animation:pageIn .3s ease-out}@keyframes pageIn{from{opacity:.2;transform:translateY(8px)}to{opacity:1;transform:none}}#board{box-shadow:0 12px 40px #0008,0 0 20px #8b5cff33;border-color:#65517e}.piece{box-shadow:0 5px 7px #0008,inset 0 0 0 4px #ffffff28,inset 0 -5px 8px #0004;will-change:transform}.target:after{animation:pulse 1s infinite alternate}@keyframes pulse{to{transform:scale(1.35);opacity:.6}}.v3tag{font-size:11px;letter-spacing:2px;color:#c5a7ff}.v3result{position:fixed;inset:0;z-index:10000;background:#0b081be0;display:grid;place-items:center;padding:24px;backdrop-filter:blur(8px)}.v3result[hidden]{display:none}.v3panel{width:min(100%,360px);text-align:center;background:linear-gradient(150deg,#382655,#191426);border:1px solid #a980ff;border-radius:28px;padding:28px;animation:pageIn .4s}.v3trophy{font-size:75px;filter:drop-shadow(0 0 20px #ffc44a)}.v3spark{position:fixed;pointer-events:none;z-index:10001;border-radius:3px}.v3settings{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.v3settings input{accent-color:#aa75ff}.v3settings button{padding:10px;font-size:13px}#searchButton.searching{animation:pulse 1s infinite alternate}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style></head>
 <body>
 
 <section id="home" class="page active">
@@ -189,6 +197,7 @@ border-radius:10px;overflow:hidden;
 </div>
 </section>
 
+<div id="duelOverlay" hidden><div class="duelSheet" role="dialog" aria-modal="true" aria-labelledby="duelTitle"><small id="duelTitle">ПРИГЛАШЕНИЕ В ИГРУ</small><div class="duelAvatar" id="duelAvatar">IBI</div><h2 id="duelName"></h2><div class="gold" id="duelRating"></div><p id="duelDescription"></p><b class="purple" id="duelType"></b><div class="duelBar"><div id="duelProgress"></div></div><small id="duelSeconds"></small><div class="duelActions"><button class="secondary" id="duelReject">Отклонить</button><button id="duelAccept">Принять</button></div></div></div>
 <nav>
 <button class="active" onclick="show('home')"><span>◉</span>Game</button>
 <button onclick="show('top')"><span>♜</span>ТОП</button>
@@ -411,8 +420,6 @@ refresh();
 }
 
 refresh();
-</script>
-  refresh();
 </script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -718,7 +725,48 @@ show = function(id) {
 };
 
 </script>
-</body>
-</html>
-</body>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+const card=document.createElement('div');card.className='card';card.innerHTML='<h2>⚔ Дуэли</h2><p>Вызови другого игрока на партию.</p><button class="wide secondary" id="duelRefresh">Показать игроков</button><div id="duelDirectory" hidden><p><input id="duelSearch" placeholder="Поиск по имени"></p><label><input type="checkbox" id="duelRanked"> Рейтинговое приглашение</label><div id="duelList"></div></div><p id="duelNotice" aria-live="polite"></p>';document.querySelector('.hero').after(card);
+let connecting, channel, checking=false, current=null, outgoing=null, roster=[], answering=false, entering=false, seen=new Set();
+const notice=t=>{$('duelNotice').textContent=t};
+const active=()=>mode==='online'&&onlineGame&&!ended;
+const baseFind=findOnline;findOnline=function(){if(outgoing||current||entering){notice('Сначала завершите приглашение');return}return baseFind()};
+const baseStart=startGame;startGame=function(m){if(outgoing||current||entering){notice('Сначала завершите приглашение');return}return baseStart(m)};
+const originalConnect=connectOnline; connectOnline=function(){return connecting||(connecting=originalConnect().catch(e=>{connecting=null;throw e}))};
+// Use the shared authentication promise for all online operations.
+async function ready(){await connectOnline();}
+function draw(){const q=$('duelSearch').value.toLowerCase();const list=$('duelList');list.replaceChildren();for(const p of roster.filter(p=>(p.username||'').toLowerCase().includes(q))){const row=document.createElement('div');row.className='duelPlayer';const info=document.createElement('div');info.textContent=(p.username||'Игрок')+' · 🏆 '+(p.rating??1200);const b=document.createElement('button');b.textContent='Вызвать';b.onclick=()=>send(p);row.append(info,b);list.append(row)}if(!list.children.length)list.textContent='Игроки не найдены';}
+$('duelSearch').oninput=draw;
+$('duelRefresh').onclick=async()=>{try{await ready();const {data,error}=await ibiDB.from('players').select('id,username,avatar,rating').neq('id',onlineUser.id).order('rating',{ascending:false}).limit(100);if(error)throw error;roster=data;$('duelDirectory').hidden=false;draw()}catch(e){notice('Ошибка: '+e.message)}};
+function close(){current=null;$('duelOverlay').hidden=true;}
+function showInvite(inv,p,sent){current={inv,sent};$('duelName').textContent=p?.username||'Игрок';$('duelRating').textContent='🏆 '+(p?.rating??'—');$('duelDescription').textContent=sent?'Ожидаем ответа соперника':'Хочет сыграть с вами';$('duelType').textContent=inv.ranked?'Рейтинговая дуэль':'Дружеская дуэль';$('duelAvatar').textContent='IBI';if(p?.avatar&&/^https:\/\//i.test(p.avatar)){const img=document.createElement('img');img.src=p.avatar;img.alt='';img.onerror=()=>{$('duelAvatar').textContent='IBI'};$('duelAvatar').replaceChildren(img)}$('duelReject').textContent=sent?'Скрыть':'Отклонить';$('duelAccept').hidden=sent;$('duelOverlay').hidden=false;tick();if(!sent){try{tg?.HapticFeedback?.notificationOccurred('warning')}catch(e){}}}
+function tick(){if(!current)return;const inv=current.inv;const left=Math.max(0,Date.parse(inv.expires_at)-Date.now());const total=Math.max(1,Date.parse(inv.expires_at)-Date.parse(inv.created_at));$('duelSeconds').textContent=Math.ceil(left/1000)+' сек.';$('duelProgress').style.width=Math.min(100,left/total*100)+'%';if(!left&&!answering){notice('Время приглашения истекло');close()}}
+async function send(p){if(active()||searching||outgoing||current||entering)return notice('Сначала завершите текущую игру или поиск');try{await ready();const {data,error}=await ibiDB.rpc('ibi_invite',{p_receiver:p.id,p_ranked:$('duelRanked').checked});if(error)throw error;outgoing=data;const res=await ibiDB.from('invitations').select('*').eq('id',data).single();if(res.error)throw res.error;showInvite(res.data,p,true);notice('Приглашение отправлено')}catch(e){notice('Ошибка: '+e.message)}}
+async function enter(id){if(!id||entering)return;entering=true;try{stopOnline();await loadOnlineGame(id,onlineToken);notice('Дуэль началась');close()}finally{entering=false}}
+async function answer(accept){if(!current||answering)return;if(current.sent){close();return}const inv=current.inv;if(accept&&(active()||searching)){notice('Сначала завершите игру или поиск');return}answering=true;$('duelAccept').disabled=true;$('duelReject').disabled=true;try{const {data,error}=await ibiDB.rpc('ibi_answer_invite',{p_invite:inv.id,p_accept:accept});if(error)throw error;seen.add(inv.id);close();if(accept&&data)await enter(data);else notice(accept?'Приглашение истекло':'Приглашение отклонено')}catch(e){notice('Ошибка: '+e.message);$('duelDescription').textContent=e.message}finally{answering=false;$('duelAccept').disabled=false;$('duelReject').disabled=false}}
+$('duelReject').onclick=()=>answer(false);$('duelAccept').onclick=()=>answer(true);
+async function check(){if(checking||!onlineUser||answering||entering)return;checking=true;try{if(outgoing){const {data,error}=await ibiDB.from('invitations').select('*').eq('id',outgoing).single();if(error)throw error;if(data.status==='accepted'&&data.game_id){await enter(data.game_id);outgoing=null}else if(data.status!=='pending'||Date.parse(data.expires_at)<=Date.now()){outgoing=null;if(current?.sent)close();notice(data.status==='declined'?'Соперник отклонил приглашение':'Приглашение завершено')}}if(current||outgoing||active()||searching)return;const {data,error}=await ibiDB.from('invitations').select('*').eq('receiver',onlineUser.id).eq('status','pending').gt('expires_at',new Date().toISOString()).order('created_at',{ascending:false}).limit(10);if(error)throw error;const inv=data.find(x=>!seen.has(x.id));if(!inv)return;const p=await ibiDB.from('players').select('username,avatar,rating').eq('id',inv.sender).maybeSingle();if(!current&&!outgoing&&!active()&&!searching)showInvite(inv,p.data,false)}catch(e){notice('Ошибка приглашений: '+e.message)}finally{checking=false}}
+setInterval(tick,200);setInterval(check,2000);ready().then(()=>{channel=ibiDB.channel('ibi-duels-'+onlineUser.id).on('postgres_changes',{event:'*',schema:'public',table:'invitations',filter:'receiver=eq.'+onlineUser.id},check).on('postgres_changes',{event:'*',schema:'public',table:'invitations',filter:'sender=eq.'+onlineUser.id},check).subscribe();check()}).catch(e=>notice('Ошибка подключения: '+e.message));
+})();
+</script>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);let ctx,enabled=localStorage.getItem('ibi-sound')!=='off',vibration=localStorage.getItem('ibi-vibration')!=='off',volume=Number(localStorage.getItem('ibi-volume')??0.45);let last=null,lastVersion=-1,lastEnd=false;
+function unlock(){try{ctx??=new (window.AudioContext||window.webkitAudioContext)();if(ctx.state==='suspended')ctx.resume().catch(()=>{})}catch(e){}}
+function tone(f,t,d=.12,type='sine',gain=.18){if(!enabled||!ctx||ctx.state!=='running')return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(.0002,gain*volume),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+d+.02)}
+function sound(kind){if(!ctx||!enabled)return;const t=ctx.currentTime;const seq={click:[660],move:[210,130],hit:[125,70],king:[523,659,784,1047],invite:[587,784,880],found:[392,523,784],win:[392,523,659,784,1047],lose:[392,330,262,196],draw:[440,392,440]}[kind]||[440];const big=['win','lose','draw','king','found','invite'].includes(kind);seq.forEach((f,i)=>{tone(f,t+i*(big?.14:.035),big?.32:.09,big?'triangle':'sine',.25);if(kind==='win')tone(f/2,t+i*.14,.38,'triangle',.13)});}
+function buzz(){if(!vibration)return;try{tg?.HapticFeedback?.impactOccurred('light');navigator.vibrate?.(25)}catch(e){}}
+document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.cell'))sound('click')},true);
+const settings=document.createElement('div');settings.className='card v3settings';settings.innerHTML='<b>Настройки</b><button id="v3sound"></button><button id="v3vib"></button><label>Громкость <input id="v3vol" type="range" min="0" max="1" step="0.05"></label>';document.querySelector('#home').append(settings);function labels(){$('v3sound').textContent=enabled?'🔊 Звук':'🔇 Звук';$('v3vib').textContent=vibration?'Вибрация: вкл':'Вибрация: выкл';$('v3vol').value=volume}labels();$('v3sound').onclick=()=>{enabled=!enabled;localStorage.setItem('ibi-sound',enabled?'on':'off');labels();sound('click')};$('v3vib').onclick=()=>{vibration=!vibration;localStorage.setItem('ibi-vibration',vibration?'on':'off');labels();buzz()};$('v3vol').oninput=e=>{volume=Number(e.target.value);localStorage.setItem('ibi-volume',volume)};
+document.querySelector('#home h1').insertAdjacentHTML('afterend','<div class="v3tag">SEASON 01 · VERSION 3.0</div>');
+const overlay=document.createElement('div');overlay.className='v3result';overlay.hidden=true;overlay.innerHTML='<div class="v3panel"><div class="v3trophy"></div><h1></h1><p></p><button class="wide" id="v3close">Продолжить</button></div>';document.body.append(overlay);$('v3close').onclick=()=>{overlay.hidden=true};
+function sparks(x,y,n=12){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='v3spark';e.style.cssText=`left:${x}px;top:${y}px;width:7px;height:7px;background:${['#ffd45d','#c28aff','#fff'][i%3]}`;document.body.append(e);const a=i/n*Math.PI*2,r=35+Math.random()*100;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px) rotate(200deg)`,opacity:0}],{duration:650}).onfinish=()=>e.remove()}}
+function result(win,draw=false){sound(draw?'draw':win?'win':'lose');overlay.querySelector('.v3trophy').textContent=draw?'🤝':win?'🏆':'♟';overlay.querySelector('h1').textContent=draw?'Ничья':win?'ПОБЕДА!':'ПОРАЖЕНИЕ';overlay.querySelector('p').textContent=draw?'Равная партия':win?'Отличная партия!':'Следующая партия — новый шанс';overlay.hidden=false;if(win&&!draw)sparks(innerWidth/2,innerHeight/2,36)}
+const baseRender=render;render=function(){const el=$('board');const oldCells=[...el.children];const prev=last;const fresh=lastVersion!==version;const next=board.flat();let removed=[],added=[];if(!fresh&&prev&&prev.length===64&&next.length===64){for(let i=0;i<64;i++){if(prev[i]&&!next[i])removed.push(i);if(!prev[i]&&next[i])added.push(i)}}const rects=oldCells.map(c=>c.getBoundingClientRect());const ghosts=removed.map(i=>oldCells[i]?.querySelector('.piece')?.cloneNode(true));baseRender();if(added.length===1&&removed.length){const dest=added[0],src=removed.find(i=>Math.sign(prev[i])===Math.sign(next[dest]));const piece=el.children[dest]?.querySelector('.piece');if(src!==undefined&&piece&&rects[src]){const r=el.children[dest].getBoundingClientRect(),a=rects[src];piece.animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'translate(0,0)'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});const hits=removed.filter(i=>i!==src);hits.forEach(i=>{const g=ghosts[removed.indexOf(i)],b=rects[i];if(!g||!b)return;g.style.cssText+=`;position:fixed;left:${b.x+b.width*.11}px;top:${b.y+b.height*.11}px;width:${b.width*.78}px;height:${b.height*.78}px;z-index:999;pointer-events:none`;document.body.append(g);g.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.1) rotate(50deg)'}],{duration:280}).onfinish=()=>g.remove();sparks(b.x+b.width/2,b.y+b.height/2)});const crown=Math.abs(next[dest])>Math.abs(prev[src]);sound(crown?'king':hits.length?'hit':'move');if(crown)sparks(r.x+r.width/2,r.y+r.height/2);buzz()}}if(mode==='online'&&fresh)sound('found');if(mode==='online'&&ended&&!lastEnd&&onlineGame){result(onlineGame.winner===onlineUser?.id,!onlineGame.winner)}last=next.slice();lastVersion=version;lastEnd=ended;};
+const baseFinish=finish;finish=function(winner){baseFinish(winner);result(mode==='local'||winner===1)};
+const inv=$('duelOverlay');if(inv)new MutationObserver(()=>{if(!inv.hidden&&!$('duelAccept').hidden)sound('invite')}).observe(inv,{attributes:true,attributeFilter:['hidden']});setInterval(()=>{$('searchButton')?.classList.toggle('searching',searching)},250);
+})();
+</script></body>
 </html>
