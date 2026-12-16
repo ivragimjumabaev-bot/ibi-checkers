@@ -1,0 +1,416 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IBI CHECKERS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;background:#0e1117;color:#fff;
+font-family:Arial,sans-serif;
+padding:18px 16px 105px;
+}
+h1{font-size:26px;letter-spacing:3px}
+h2{margin:8px 0 15px}
+p{color:#9299a8;line-height:1.5}
+.card{
+background:#181c26;border:1px solid #292e3b;
+border-radius:22px;padding:20px;margin:15px 0;
+}
+.profile{display:flex;align-items:center;gap:16px}
+.avatar{
+width:66px;height:66px;border-radius:50%;
+background:linear-gradient(135deg,#bc85ff,#7346ed);
+display:grid;place-items:center;
+font-size:23px;font-weight:bold;
+}
+.purple{color:#ad89ff}
+.gold{color:#ffce55}
+button{
+border:0;border-radius:15px;padding:16px;
+font-size:16px;font-weight:bold;
+color:white;background:#9265f5;
+cursor:pointer;touch-action:manipulation;
+}
+.wide{width:100%;margin-top:10px}
+.secondary{background:#292d3a}
+.hero{
+background:linear-gradient(135deg,#513783,#263250);
+padding:26px;border-radius:24px;
+margin:16px 0;
+}
+nav{
+position:fixed;bottom:0;left:0;right:0;
+display:flex;background:#181c26;
+border-top:1px solid #292e3b;
+padding:10px 6px;
+padding-bottom:calc(10px + env(safe-area-inset-bottom));
+z-index:10;
+}
+nav button{
+flex:1;background:transparent;
+color:#9499a8;font-size:12px;padding:10px 3px;
+}
+nav button.active{
+background:#282238;color:#b38aff;
+}
+nav span{display:block;font-size:24px;margin-bottom:5px}
+.page{display:none}
+.page.active{display:block}
+#board{
+display:grid;
+grid-template-columns:repeat(8,1fr);
+width:100%;max-width:480px;
+aspect-ratio:1;margin:16px auto;
+border:5px solid #34303e;
+border-radius:12px;overflow:hidden;
+}
+.cell{
+display:grid;place-items:center;
+padding:0;border-radius:0;
+aspect-ratio:1;position:relative;
+}
+.light{background:var(--light,#e9cc9e)}
+.dark{background:var(--dark,#89603e)}
+.piece{
+width:78%;height:78%;border-radius:50%;
+display:grid;place-items:center;
+font-size:clamp(14px,5vw,25px);
+box-shadow:0 4px 5px #0007,inset 0 0 0 3px #ffffff22;
+}
+.white{
+background:radial-gradient(circle at 35% 25%,#fff,var(--white,#bdc7d7));
+border:2px solid #a2aaba;color:#996b11;
+}
+.black{
+background:radial-gradient(circle at 35% 25%,#666,var(--black,#111));
+border:2px solid #161616;color:#ffd455;
+}
+.selected{outline:3px solid #aa67ff;outline-offset:-3px}
+.target:after{
+content:'';width:25%;height:25%;
+border-radius:50%;background:#74ffb1aa;
+position:absolute;
+}
+.skin{display:flex;align-items:center;gap:12px}
+.skininfo{flex:1}
+.preview{
+width:60px;height:60px;border-radius:15px;
+display:grid;place-items:center;font-size:30px;
+}
+small{color:#9299a8}
+.progress{
+height:8px;background:#30333e;
+border-radius:10px;overflow:hidden;
+}
+.progress div{height:100%;background:#956aff}
+</style>
+</head>
+<body>
+
+<section id="home" class="page active">
+<h1>IBI <span class="purple">CHECKERS</span></h1>
+
+<div class="card profile">
+<div class="avatar">IBI</div>
+<div>
+<h2 id="username">Игрок IBI</h2>
+<span class="gold">🏆 <span id="rating">1200</span></span>
+&nbsp; · &nbsp;
+<span id="rank">Silver I</span>
+</div>
+</div>
+
+<div class="card">
+<p>Прогресс рейтинга</p>
+<div class="progress"><div id="progress"></div></div>
+</div>
+
+<div class="hero">
+<small style="color:#8fffb6">● ТРЕНИРОВКА</small>
+<h2>Найти соперника</h2>
+<p>Сыграй против компьютера</p>
+<button class="wide" onclick="startGame('bot')">Начать игру</button>
+</div>
+
+<div class="card">
+<h2>Играть с другом</h2>
+<p>Два игрока на одном телефоне</p>
+<button class="wide secondary" onclick="startGame('local')">Играть вдвоём</button>
+</div>
+
+<div class="card">
+<h2 class="gold">🏆 Турниры</h2>
+<p>Онлайн-турниры пока не подключены.</p>
+</div>
+</section>
+
+<section id="game" class="page">
+<h2>IBI CHECKERS</h2>
+<div class="card" id="status">Ваш ход</div>
+<div id="board"></div>
+<button class="wide" onclick="startGame(mode)">Новая партия</button>
+<button class="wide secondary" onclick="show('home')">В меню</button>
+</section>
+
+<section id="top" class="page">
+<h1>Рейтинг</h1>
+<p>Личная статистика тренировок</p>
+<div class="card">
+<h2 class="gold">🏆 <span id="toprating"></span></h2>
+<p id="stats"></p>
+</div>
+<div class="card">
+<h2>Мировой рейтинг</h2>
+<p>Будет доступен после подключения сервера.</p>
+</div>
+</section>
+
+<section id="skins" class="page">
+<h1>Скины</h1>
+<p>Оформи свои шашки</p>
+<div class="card">
+Тестовые монеты: <b class="gold" id="coins"></b>
+</div>
+<div id="shop"></div>
+</section>
+
+<section id="wallet" class="page">
+<h1>Баланс</h1>
+<div class="card" style="text-align:center">
+<div style="font-size:90px">★</div>
+<h2>Telegram Stars</h2>
+<p>Настоящие платежи пока не подключены.</p>
+<h2 class="gold">0 XTR</h2>
+<button class="wide" onclick="invite()">Пригласить друга</button>
+</div>
+</section>
+
+<nav>
+<button class="active" onclick="show('home')"><span>◉</span>Game</button>
+<button onclick="show('top')"><span>♜</span>ТОП</button>
+<button onclick="show('skins')"><span>◈</span>Скины</button>
+<button onclick="show('wallet')"><span>☆</span>Баланс</button>
+</nav>
+
+<script>
+const tg=window.Telegram?.WebApp;
+tg?.ready();
+tg?.expand();
+
+const user=tg?.initDataUnsafe?.user;
+if(user)document.getElementById('username').textContent=user.first_name;
+
+let data={rating:1200,wins:0,losses:0,coins:30,skin:0,owned:[0]};
+
+try{
+data={...data,...JSON.parse(localStorage.getItem('ibi-save')||'{}')};
+}catch(e){}
+
+const skins=[
+['Classic',0,'#e9cc9e','#89603e','#bdc7d7','#111','◉'],
+['Dragon',25,'#e2e4e8','#34343c','#ffdddd','#790c19','龍'],
+['Galaxy',50,'#a6a3df','#29265d','#e2c6ff','#48278c','✦'],
+['Royal',75,'#e3c57f','#544020','#fff1a5','#322713','♛'],
+['Samurai',100,'#c4b7a9','#542728','#f2e2c1','#222','侍']
+];
+
+function save(){
+try{localStorage.setItem('ibi-save',JSON.stringify(data))}catch(e){}
+}
+
+function refresh(){
+document.getElementById('rating').textContent=data.rating;
+document.getElementById('toprating').textContent=data.rating;
+document.getElementById('rank').textContent=
+data.rating>=2000?'Champion':
+data.rating>=1500?'Platinum':
+data.rating>=1260?'Gold':'Silver';
+document.getElementById('progress').style.width=
+Math.max(0,Math.min(100,(data.rating-1200)/60*100))+'%';
+document.getElementById('stats').textContent=
+'Побед: '+data.wins+' · Поражений: '+data.losses;
+document.getElementById('coins').textContent=data.coins;
+let s=skins[data.skin];
+['light','dark','white','black'].forEach((k,i)=>
+document.body.style.setProperty('--'+k,s[i+2]));
+document.getElementById('shop').innerHTML=skins.map((s,i)=>
+`<div class="card skin">
+<div class="preview" style="background:${s[3]};color:${s[4]}">${s[6]}</div>
+<div class="skininfo"><b>${s[0]}</b><p>${s[1]} монет</p></div>
+<button onclick="buy(${i})">${data.skin===i?'✓':data.owned.includes(i)?'Выбрать':'Купить'}</button>
+</div>`).join('');
+save();
+}
+
+function buy(i){
+if(!data.owned.includes(i)){
+if(data.coins<skins[i][1]){
+alert('Недостаточно тестовых монет');return;
+}
+data.coins-=skins[i][1];
+data.owned.push(i);
+}
+data.skin=i;refresh();
+if(board.length)render();
+}
+
+function show(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
+document.querySelectorAll('nav button').forEach((b,i)=>
+b.classList.toggle('active',['home','top','skins','wallet'][i]===(id==='game'?'home':id)));
+refresh();
+}
+
+function invite(){
+let url='https://t.me/IBICheckersBot';
+if(tg?.initData){
+tg.openTelegramLink('https://t.me/share/url?url='+encodeURIComponent(url));
+}else if(navigator.share){
+navigator.share({title:'IBI CHECKERS',url}).catch(()=>{});
+}else{alert(url)}
+}
+
+let board=[],turn=1,selected=null,targets=[];
+let mode='bot',ended=false,chain=false;
+let blocked=new Set(),version=0;
+const dirs=[[-1,-1],[-1,1],[1,-1],[1,1]];
+const inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+const key=(r,c)=>r*8+c;
+
+function startGame(m){
+version++;
+mode=m;turn=1;selected=null;targets=[];
+ended=false;chain=false;blocked=new Set();
+board=Array.from({length:8},(_,r)=>
+Array.from({length:8},(_,c)=>
+(r+c)%2===1?(r<3?-1:r>4?1:0):0));
+show('game');render();
+}
+
+function moves(r,c,capture){
+let p=board[r][c],out=[];
+if(!p)return out;
+for(let [dr,dc] of dirs){
+if(Math.abs(p)===2){
+let hit=null;
+for(let n=1;n<8;n++){
+let a=r+dr*n,b=c+dc*n;
+if(!inside(a,b)||blocked.has(key(a,b)))break;
+let q=board[a][b];
+if(q){
+if(!capture||hit||Math.sign(q)===Math.sign(p))break;
+hit=[a,b];
+}else if(capture?hit:!hit){
+out.push({r:a,c:b,hit});
+}
+}
+}else if(capture){
+let a=r+dr,b=c+dc,x=r+dr*2,y=c+dc*2;
+if(inside(x,y)&&inside(a,b)&&
+!blocked.has(key(a,b))&&!blocked.has(key(x,y))&&
+board[a][b]*p<0&&!board[x][y]){
+out.push({r:x,c:y,hit:[a,b]});
+}
+}else if(dr===-Math.sign(p)){
+let a=r+dr,b=c+dc;
+if(inside(a,b)&&!board[a][b]&&!blocked.has(key(a,b)))
+out.push({r:a,c:b,hit:null});
+}
+}
+return out;
+}
+
+function legal(){
+let captures=[],normal=[];
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+if(Math.sign(board[r][c])!==turn)continue;
+if(chain&&(r!==selected[0]||c!==selected[1]))continue;
+moves(r,c,true).forEach(m=>captures.push({...m,from:[r,c]}));
+if(!chain)moves(r,c,false).forEach(m=>normal.push({...m,from:[r,c]}));
+}
+return captures.length?captures:normal;
+}
+
+function render(){
+let el=document.getElementById('board');
+el.innerHTML='';
+for(let r=0;r<8;r++)for(let c=0;c<8;c++){
+let p=board[r][c],cell=document.createElement('button');
+cell.className='cell '+((r+c)%2?'dark':'light');
+if(selected&&selected[0]===r&&selected[1]===c)
+cell.classList.add('selected');
+if(targets.some(m=>m.r===r&&m.c===c))
+cell.classList.add('target');
+if(p){
+let piece=document.createElement('div');
+piece.className='piece '+(p>0?'white':'black');
+piece.textContent=Math.abs(p)===2?'♛':data.skin?skins[data.skin][6]:'';
+cell.appendChild(piece);
+}
+cell.onclick=()=>tap(r,c);
+el.appendChild(cell);
+}
+if(!ended)document.getElementById('status').textContent=
+turn===1?'⚪ Ход белых':mode==='bot'?'⚫ Ход компьютера':'⚫ Ход чёрных';
+}
+
+function tap(r,c){
+if(ended||(mode==='bot'&&turn===-1))return;
+let m=targets.find(x=>x.r===r&&x.c===c);
+if(m){apply(m);return}
+if(chain)return;
+if(Math.sign(board[r][c])===turn){
+selected=[r,c];
+targets=legal().filter(x=>x.from[0]===r&&x.from[1]===c);
+render();
+}
+}
+
+function apply(m){
+let [r,c]=m.from,p=board[r][c];
+board[r][c]=0;
+if(m.hit){
+blocked.add(key(...m.hit));
+board[m.hit[0]][m.hit[1]]=0;
+}
+if((p===1&&m.r===0)||(p===-1&&m.r===7))p*=2;
+board[m.r][m.c]=p;
+if(m.hit&&moves(m.r,m.c,true).length){
+chain=true;selected=[m.r,m.c];
+targets=legal();render();scheduleBot();return;
+}
+chain=false;selected=null;targets=[];
+blocked.clear();turn*=-1;
+if(!legal().length){finish(-turn);return}
+render();scheduleBot();
+}
+
+function scheduleBot(){
+if(mode!=='bot'||turn!==-1||ended)return;
+let v=version;
+setTimeout(()=>{
+if(v!==version||ended||turn!==-1)return;
+let a=legal();
+if(a.length)apply(a[Math.floor(Math.random()*a.length)]);
+},500);
+}
+
+function finish(winner){
+ended=true;render();
+document.getElementById('status').textContent=
+winner===1?'🏆 Белые победили!':'🏆 Чёрные победили!';
+if(mode==='bot'){
+if(winner===1){data.wins++;data.rating+=25;data.coins+=5}
+else{data.losses++;data.rating=Math.max(0,data.rating-15)}
+}
+refresh();
+}
+
+refresh();
+</script>
+</body>
+</html>
