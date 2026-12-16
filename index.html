@@ -457,11 +457,14 @@ async function connectOnline() {
 
   onlineUser = data.session.user;
 
-  const profile = await ibiDB.from('players').upsert({
-    id: onlineUser.id,
-    username: user?.first_name || 'Игрок IBI',
-    avatar: user?.photo_url || ''
-  }, {onConflict:'id'});
+const profile = await ibiDB.from('players').upsert({
+  id: onlineUser.id,
+  username: user?.first_name || 'Игрок IBI',
+  avatar: user?.photo_url || ''
+}, {
+  onConflict: 'id',
+  ignoreDuplicates: true
+});
 
   if(profile.error) throw profile.error;
 }
