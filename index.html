@@ -213,10 +213,10 @@ tg?.expand();
 const user=tg?.initDataUnsafe?.user;
 if(user)document.getElementById('username').textContent=user.first_name;
 
-let data={rating:1200,wins:0,losses:0,coins:30,skin:0,owned:[0]};
+let data={rating:1200,wins:0,losses:0,coins:0,skin:0,owned:[0]};
 
 try{
-data={...data,...JSON.parse(localStorage.getItem('ibi-save')||'{}')};
+data.skin=Number(localStorage.getItem('ibi-selected-skin')||0); data.savedSkin=data.skin; data.skin=0;
 }catch(e){}
 
 const skins=[
@@ -228,7 +228,7 @@ const skins=[
 ];
 
 function save(){
-try{localStorage.setItem('ibi-save',JSON.stringify(data))}catch(e){}
+try{localStorage.setItem('ibi-selected-skin',String(data.savedSkin??data.skin))}catch(e){}
 }
 
 function refresh(){
@@ -255,17 +255,7 @@ document.getElementById('shop').innerHTML=skins.map((s,i)=>
 save();
 }
 
-function buy(i){
-if(!data.owned.includes(i)){
-if(data.coins<skins[i][1]){
-alert('Недостаточно тестовых монет');return;
-}
-data.coins-=skins[i][1];
-data.owned.push(i);
-}
-data.skin=i;refresh();
-if(board.length)render();
-}
+function buy(i){if(i!==0){alert('Покупки пока не подключены');return;}data.skin=0;data.savedSkin=0;refresh();if(board.length)render();}
 
 function show(id){
 document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
@@ -412,10 +402,7 @@ function finish(winner){
 ended=true;render();
 document.getElementById('status').textContent=
 winner===1?'🏆 Белые победили!':'🏆 Чёрные победили!';
-if(mode==='bot'){
-if(winner===1){data.wins++;data.rating+=25;data.coins+=5}
-else{data.losses++;data.rating=Math.max(0,data.rating-15)}
-}
+
 refresh();
 }
 
@@ -768,7 +755,7 @@ function sound(kind){if(!ctx||!enabled)return;const t=ctx.currentTime;const seq=
 function buzz(){if(!vibration)return;try{tg?.HapticFeedback?.impactOccurred('light');navigator.vibrate?.(25)}catch(e){}}
 document.addEventListener('pointerdown',unlock,{passive:true});document.addEventListener('click',e=>{if(e.target.closest('button')&&!e.target.closest('.cell'))sound('click')},true);
 const settings=document.createElement('div');settings.className='card v3settings';settings.innerHTML='<b>Настройки</b><button id="v3sound"></button><button id="v3vib"></button><label>Громкость <input id="v3vol" type="range" min="0" max="1" step="0.05"></label>';document.querySelector('#home').append(settings);function labels(){$('v3sound').textContent=enabled?'🔊 Звук':'🔇 Звук';$('v3vib').textContent=vibration?'Вибрация: вкл':'Вибрация: выкл';$('v3vol').value=volume}labels();$('v3sound').onclick=()=>{enabled=!enabled;localStorage.setItem('ibi-sound',enabled?'on':'off');labels();sound('click')};$('v3vib').onclick=()=>{vibration=!vibration;localStorage.setItem('ibi-vibration',vibration?'on':'off');labels();buzz()};$('v3vol').oninput=e=>{volume=Number(e.target.value);localStorage.setItem('ibi-volume',volume)};
-document.querySelector('#home h1').insertAdjacentHTML('afterend','<div class="v3tag">BLADE EVOLUTION · VERSION 4.0</div>');
+document.querySelector('#home h1').insertAdjacentHTML('afterend','<div class="v3tag">BLADE EVOLUTION · VERSION 5.0</div>');
 const overlay=document.createElement('div');overlay.className='v3result';overlay.hidden=true;overlay.innerHTML='<div class="v3panel"><div class="v3trophy"></div><h1></h1><p></p><button class="wide" id="v3close">Продолжить</button></div>';document.body.append(overlay);$('v3close').onclick=()=>{overlay.hidden=true};
 function sparks(x,y,n=12){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='v3spark';e.style.cssText=`left:${x}px;top:${y}px;width:7px;height:7px;background:${['#ffd45d','#c28aff','#fff'][i%3]}`;document.body.append(e);const a=i/n*Math.PI*2,r=35+Math.random()*100;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px) rotate(200deg)`,opacity:0}],{duration:650}).onfinish=()=>e.remove()}}
 function result(win,draw=false){sound(draw?'draw':win?'win':'lose');overlay.querySelector('.v3trophy').textContent=draw?'🤝':win?'🏆':'♟';overlay.querySelector('h1').textContent=draw?'Ничья':win?'ПОБЕДА!':'ПОРАЖЕНИЕ';overlay.querySelector('p').textContent=draw?'Равная партия':win?'Отличная партия!':'Следующая партия — новый шанс';overlay.hidden=false;if(win&&!draw)sparks(innerWidth/2,innerHeight/2,36)}
@@ -784,21 +771,23 @@ const names=['Dragon','Phoenix','Samurai','Wolf','Emperor','Destroyer','Hydra','
 const prefixes=['Steel','Frost','Thunder','Inferno','Shadow','Solar','Venom','Crystal','Astral','Void'];
 const colors=['#a5b5d0','#5edcff','#eac34b','#ff553d','#a778ff','#ff9c38','#65e88b','#f48de8','#537dff','#d6e7ff'];
 const rarity=['Обычный','Редкий','Эпический','Легендарный','Мифический','Божественный'];const rc=['#aeb9c8','#55baff','#b48aff','#ffca55','#ff647c','#79f8ef'];
-const catalog=Array.from({length:100},(_,i)=>{let r=i<25?0:i<50?1:i<70?2:i<85?3:i<95?4:5;let a=Math.floor(i/10),b=i%10;return {name:prefixes[a]+' '+names[b],r,color:colors[a],shape:b,goal:1+Math.floor(i/4)*3,metric:['wins','captures','games','kings'][i%4]}});
-const labels={wins:'Победы над ботом',captures:'Взятия против бота',games:'Завершённые тренировки',kings:'Дамки против бота'};
+const catalog=Array.from({length:100},(_,i)=>{let r=i<25?0:i<50?1:i<70?2:i<85?3:i<95?4:5;let a=Math.floor(i/10),b=i%10;return {name:prefixes[a]+' '+names[b],r,color:colors[a],shape:b,goal:1+i*5,metric:'wins'}});
+const labels={wins:'Победы онлайн',captures:'Взятия против бота',games:'Завершённые тренировки',kings:'Дамки против бота'};
 data.bladeStats={wins:0,captures:0,games:0,kings:0,...data.bladeStats};data.bladeLevels=data.bladeLevels||{};
 for(const s of catalog)skins.push([s.name,0,'#c9cce0','#252c48','#e5eaf8','#141827','']);
 if(!skins[data.skin])data.skin=0;
 window.bladeLevel=i=>data.bladeLevels[i]||1;
 function art(i,white,king,level){const s=catalog[i];if(!s)return '';const c=s.color,n=3+s.shape%5;let blades='';for(let j=0;j<n;j++){let a=j*360/n;blades+=`<g transform="rotate(${a} 50 50)"><path d="M50 5 L${65+s.shape%4*3} 12 L86 34 L69 29 L61 48 L43 32 Z" fill="${white?'#e1e7ef':'#778395'}" stroke="#344052" stroke-width="1.5"/><path d="M50 9 L67 17 L72 28 L55 25 Z" fill="${c}"/><path d="M50 5 L67 14 L62 16 L48 12 Z" fill="#fff" opacity=".75"/></g>`}let aura=level>1?`<g class="bladeAura"><circle cx="50" cy="50" r="47" fill="${c}" opacity=".18"/><circle cx="50" cy="50" r="46" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="7 5"/></g>`:'';let dust=level===3?Array.from({length:8},(_,j)=>`<circle class="bladeDust" cx="${50+46*Math.cos(j*Math.PI/4)}" cy="${50+46*Math.sin(j*Math.PI/4)}" r="${2+j%2}" fill="${c}" style="animation-delay:${j*.17}s"/>`).join(''):'';let emblem=['M30 61 L42 32 L50 44 L62 28 L70 60 L50 70 Z','M30 62 Q18 40 45 38 L50 23 L60 42 Q82 46 70 62 L50 73 Z','M28 42 L50 29 L72 42 L65 65 L50 72 L35 65 Z','M27 35 L44 43 L50 33 L56 43 L73 35 L65 65 L50 73 L35 65 Z','M27 36 L40 49 L50 29 L60 49 L73 36 L66 66 L34 66 Z'][s.shape%5];return `<svg viewBox="0 0 100 100" aria-hidden="true">${aura}<circle cx="50" cy="50" r="43" fill="${white?'#e8edf8':'#101522'}" stroke="${white?'#fff':'#343b50'}" stroke-width="3"/><g class="${level>1?'bladeSpin':''}">${blades}</g><circle cx="50" cy="50" r="25" fill="${white?'#e8edf8':'#101522'}" stroke="${c}" stroke-width="4"/><path d="${emblem}" fill="${c}" stroke="${white?'#344052':'#e4eaff'}" stroke-width="1.5"/>${king?'<circle cx="50" cy="50" r="44" fill="none" stroke="#ffcf59" stroke-width="4"/><path d="M36 12 L43 20 L50 9 L57 20 L64 12 L60 27 L40 27 Z" fill="#ffcf59"/>':''}${dust}</svg>`}
 window.bladeArt=art;
-const oldRefresh=refresh;let filter=-1,query='',chosen=0,level=1;const shop=document.getElementById('shop');const header=document.createElement('div');header.innerHTML='<h2>Blade Evolution</h2><p>100 волчков за достижения · тренировки</p><input id="bladeSearch" placeholder="Поиск скина" style="width:100%;padding:12px;background:#202030;color:white;border:1px solid #444;border-radius:12px"><div class="bladeFilters" id="bladeFilters"></div>';shop.before(header);document.querySelector('#skins > .card').style.display='none';
+const oldRefresh=refresh;let filter=-1,query='',chosen=0,level=1;const shop=document.getElementById('shop');const header=document.createElement('div');header.innerHTML='<h2>Blade Evolution</h2><p>100 волчков за победы онлайн</p><input id="bladeSearch" placeholder="Поиск скина" style="width:100%;padding:12px;background:#202030;color:white;border:1px solid #444;border-radius:12px"><div class="bladeFilters" id="bladeFilters"></div>';shop.before(header);document.querySelector('#skins > .card').style.display='none';
 const filters=header.querySelector('#bladeFilters');['Все',...rarity].forEach((x,j)=>{const b=document.createElement('button');b.textContent=x;b.onclick=()=>{filter=j-1;draw()};filters.append(b)});header.querySelector('input').oninput=e=>{query=e.target.value.toLowerCase();draw()};
-function progress(s){return data.bladeStats[s.metric]||0}function draw(){const base=skins.slice(0,5).map((s,i)=>`<div class="card skin"><div class="preview" style="background:${s[3]};color:${s[4]}">${s[6]}</div><div class="skininfo"><b>${s[0]}</b><p>${s[1]} монет</p></div><button onclick="buy(${i})">${data.skin===i?'✓':data.owned.includes(i)?'Выбрать':'Купить'}</button></div>`).join('');shop.innerHTML=(filter===-1&&!query?base:'')+catalog.map((s,i)=>{if((filter!==-1&&s.r!==filter)||!s.name.toLowerCase().includes(query))return '';let owned=data.owned.includes(i+5);return `<div class="card bladeCard"><div class="bladeThumb" onclick="bladeOpen(${i})">${[true,false,false,true].map((w,j)=>`<div style="background:${j===0||j===3?'#c9cce0':'#252c48'}">${art(i,w,j>1,1)}</div>`).join('')}</div><div class="skininfo"><b>${s.name}</b><small style="display:block;color:${rc[s.r]}">${rarity[s.r]}</small><small>${labels[s.metric]}: ${Math.min(progress(s),s.goal)}/${s.goal}</small><div class="bladeBar"><i style="width:${Math.min(100,progress(s)/s.goal*100)}%"></i></div></div><button onclick="bladeOpen(${i})">${data.skin===i+5?'Выбран':owned?'Выбрать':'Смотреть'}</button></div>`}).join('')}
+function progress(s){return data.wins||0}function draw(){const base=skins.slice(0,5).map((s,i)=>`<div class="card skin"><div class="preview" style="background:${s[3]};color:${s[4]}">${s[6]}</div><div class="skininfo"><b>${s[0]}</b><p>${s[1]} монет</p></div><button onclick="buy(${i})">${data.skin===i?'✓':data.owned.includes(i)?'Выбрать':'Купить'}</button></div>`).join('');shop.innerHTML=(filter===-1&&!query?base:'')+catalog.map((s,i)=>{if((filter!==-1&&s.r!==filter)||!s.name.toLowerCase().includes(query))return '';let owned=data.owned.includes(i+5);return `<div class="card bladeCard"><div class="bladeThumb" onclick="bladeOpen(${i})">${[true,false,false,true].map((w,j)=>`<div style="background:${j===0||j===3?'#c9cce0':'#252c48'}">${art(i,w,j>1,1)}</div>`).join('')}</div><div class="skininfo"><b>${s.name}</b><small style="display:block;color:${rc[s.r]}">${rarity[s.r]}</small><small>${labels[s.metric]}: ${Math.min(progress(s),s.goal)}/${s.goal}</small><div class="bladeBar"><i style="width:${Math.min(100,progress(s)/s.goal*100)}%"></i></div></div><button onclick="bladeOpen(${i})">${data.skin===i+5?'Выбран':owned?'Выбрать':'Смотреть'}</button></div>`}).join('')}
 refresh=function(){oldRefresh();draw()};
-const dialog=document.createElement('section');dialog.id='bladeDialog';dialog.hidden=true;document.body.append(dialog);window.bladeOpen=i=>{chosen=i;level=window.bladeLevel(i+5);dialog.hidden=false;preview()};window.bladeClose=()=>{dialog.hidden=true};window.bladePreviewLevel=l=>{level=l;preview()};window.bladeClaim=()=>{const s=catalog[chosen],id=chosen+5;if(progress(s)<s.goal*level)return;data.owned=[...new Set([...data.owned,id])];data.bladeLevels[id]=Math.max(window.bladeLevel(id),level);data.skin=id;save();refresh();preview()};
-function preview(){const s=catalog[chosen],id=chosen+5,need=s.goal*level,owned=data.owned.includes(id)&&window.bladeLevel(id)>=level;dialog.innerHTML=`<button onclick="bladeClose()">‹ Назад</button><h1>${s.name}</h1><p style="color:${rc[s.r]}">${rarity[s.r]}</p><div class="bladePreview">${Array.from({length:64},(_,j)=>{let r=j>>3,c=j%8,d=(r+c)%2;return `<div style="background:${d?'#252c48':'#c9cce0'}">${d&&(r<3||r>4)?art(chosen,r>4,j===7||j===56,level):''}</div>`}).join('')}</div><div class="bladeLevels">${[1,2,3].map(l=>`<button class="${l===level?'chosen':''}" onclick="bladePreviewLevel(${l})">Уровень ${l}</button>`).join('')}</div><p>${labels[s.metric]}: ${progress(s)} / ${need}</p><button class="wide" ${!owned&&progress(s)<need?'disabled':''} onclick="bladeClaim()">${owned?'Выбрать':'Открыть за достижение'}</button>`}
-const oldApply=apply;apply=function(m){if(mode==='bot'&&turn===1){if(m.hit)data.bladeStats.captures++;if(board[m.from[0]][m.from[1]]===1&&m.r===0)data.bladeStats.kings++;save()}return oldApply(m)};const oldFinish=finish;finish=function(w){if(mode==='bot'&&!ended){data.bladeStats.games++;if(w===1)data.bladeStats.wins++;save()}return oldFinish(w)};
+const dialog=document.createElement('section');dialog.id='bladeDialog';dialog.hidden=true;document.body.append(dialog);window.bladeOpen=i=>{chosen=i;level=window.bladeLevel(i+5);dialog.hidden=false;preview()};window.bladeClose=()=>{dialog.hidden=true};window.bladePreviewLevel=l=>{level=l;preview()};window.bladeClaim=()=>{const id=chosen+5;if(!data.owned.includes(id)||window.bladeLevel(id)<level)return;data.skin=id;data.savedSkin=id;save();refresh();preview();if(board.length)render()};
+function preview(){const s=catalog[chosen],id=chosen+5,need=s.goal,owned=data.owned.includes(id)&&window.bladeLevel(id)>=level;dialog.innerHTML=`<button onclick="bladeClose()">‹ Назад</button><h1>${s.name}</h1><p style="color:${rc[s.r]}">${rarity[s.r]}</p><div class="bladePreview">${Array.from({length:64},(_,j)=>{let r=j>>3,c=j%8,d=(r+c)%2;return `<div style="background:${d?'#252c48':'#c9cce0'}">${d&&(r<3||r>4)?art(chosen,r>4,j===7||j===56,level):''}</div>`}).join('')}</div><div class="bladeLevels">${[1,2,3].map(l=>`<button class="${l===level?'chosen':''}" onclick="bladePreviewLevel(${l})">Уровень ${l}</button>`).join('')}</div><p>${labels[s.metric]}: ${progress(s)} / ${need}</p><button class="wide" ${!owned?'disabled':''} onclick="bladeClaim()">${owned?'Выбрать':'Заблокировано'}</button>`}
+
 refresh();
-})();</script></body>
+})();</script><script>
+(()=>{const panel=document.createElement('div');panel.className='card';panel.innerHTML='<h2>Ежедневные миссии</h2><p id="missionStatus">Подключение…</p><div id="missionRows"></div>';document.querySelector('#home').append(panel);const tasks=[['play_3','Сыграть 3 партии',3,50],['win_3','Победить 3 раза',3,100],['win_5','Победить 5 раз',5,200]];let busy=false;async function sync(){if(busy)return;busy=true;try{await connectOnline();const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bishkek',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>date.find(x=>x.type===t).value;const day=part('year')+'-'+part('month')+'-'+part('day');const [p,k,m]=await Promise.all([ibiDB.from('players').select('rating,wins,losses,coins').eq('id',onlineUser.id).single(),ibiDB.from('player_skins').select('skin_id,level').eq('player_id',onlineUser.id),ibiDB.from('daily_missions').select('mission_id,progress,claimed').eq('player_id',onlineUser.id).eq('mission_date',day)]);for(const r of [p,k,m])if(r.error)throw r.error;Object.assign(data,p.data);data.owned=[0,...k.data.map(x=>Number(x.skin_id)).filter(x=>Number.isInteger(x)&&x>=5&&x<105)];data.bladeLevels=Object.fromEntries(k.data.map(x=>[x.skin_id,x.level]));data.skin=data.owned.includes(data.savedSkin)?data.savedSkin:0;refresh();document.getElementById('missionStatus').textContent='Серверный прогресс · '+day;const rows=document.getElementById('missionRows');rows.replaceChildren();for(const [id,name,target,reward] of tasks){const v=m.data.find(x=>x.mission_id===id);const row=document.createElement('div');row.style.margin='12px 0';const label=document.createElement('p');label.textContent=name+' · '+Math.min(v?.progress||0,target)+'/'+target+' · '+reward+' монет';const b=document.createElement('button');b.textContent=v?.claimed?'Получено':'Получить';b.disabled=!!v?.claimed||(v?.progress||0)<target;b.onclick=async()=>{b.disabled=true;const r=await ibiDB.rpc('ibi_claim_mission',{p_mission_id:id});if(r.error){alert(r.error.message);b.disabled=false;}else await sync()};row.append(label,b);rows.append(row)}}catch(e){document.getElementById('missionStatus').textContent='Ошибка синхронизации: '+e.message}finally{busy=false}}sync();setInterval(sync,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});})();
+</script></body>
 </html>
