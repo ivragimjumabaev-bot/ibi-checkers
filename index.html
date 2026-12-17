@@ -233,9 +233,9 @@ body.ibi-tr-screen nav{display:none!important}
   <h2>Найти соперника</h2><p id="onlineStatus">Подключение…</p><button class="wide" id="searchButton" onclick="findOnline()">Найти игру</button>
 </div>
 <div class="ibiQuick">
-  <button class="ibiAction ibiFriend" onclick="invite()"><span class="ibiActionIcon">♟</span><span><b>Пригласить друга</b><small>Игра через Telegram</small></span><span class="ibiChevron">›</span></button>
+  <button class="ibiAction ibiFriend" onclick="invite()"><span class="ibiActionIcon">⛂</span><span><b>Пригласить друга</b><small>Игра через Telegram</small></span><span class="ibiChevron">›</span></button>
   <button class="ibiAction ibiPractice" onclick="show('training')"><span class="ibiActionIcon">◈</span><span><b>Тренировка</b><small>Против компьютера</small></span><span class="ibiChevron">›</span></button>
-  <button class="ibiAction ibiLocal" onclick="startGame('local')"><span class="ibiActionIcon">♜</span><span><b>Играть вдвоём</b><small>На одном телефоне</small></span><span class="ibiChevron">›</span></button>
+  <button class="ibiAction ibiLocal" onclick="startGame('local')"><span class="ibiActionIcon">⛀</span><span><b>Играть вдвоём</b><small>На одном телефоне</small></span><span class="ibiChevron">›</span></button>
 </div>
 <div class="card ibiTournament"><div><b>🏆 Турниры</b><small>Пока не подключены</small></div></div>
 </section>
@@ -260,14 +260,14 @@ body.ibi-tr-screen nav{display:none!important}
       <button id="ibi8-sound" class="ibi8-plain" aria-label="Звук">🔊</button>
     </header>
     <div class="ibi8-player" id="ibi8-opponent">
-      <div class="ibi8-avatar" id="ibi8-opp-avatar">♟</div>
+      <div class="ibi8-avatar" id="ibi8-opp-avatar">⛂</div>
       <div class="ibi8-player-info"><strong id="ibi8-opp-name">Соперник</strong><span id="ibi8-opp-rating">Рейтинг —</span></div>
       <div class="ibi8-timer"><span id="ibi8-opp-clock">—:—</span><small>ВРЕМЯ</small><div class="ibi8-timebar"><i id="ibi8-opp-bar"></i></div></div>
     </div>
     <div id="status" class="ibi8-status" role="status">Ваш ход</div>
     <div class="ibi8-board-wrap"><div id="board"></div></div>
     <div class="ibi8-player" id="ibi8-self">
-      <div class="ibi8-avatar" id="ibi8-self-avatar">♟</div>
+      <div class="ibi8-avatar" id="ibi8-self-avatar">⛂</div>
       <div class="ibi8-player-info"><strong id="ibi8-self-name">Вы</strong><span id="ibi8-self-rating">Рейтинг —</span></div>
       <div class="ibi8-timer"><span id="ibi8-self-clock">—:—</span><small>ВРЕМЯ</small><div class="ibi8-timebar"><i id="ibi8-self-bar"></i></div></div>
     </div>
@@ -326,7 +326,7 @@ body.ibi-tr-screen nav{display:none!important}
 <div id="duelOverlay" hidden><div class="duelSheet" role="dialog" aria-modal="true" aria-labelledby="duelTitle"><small id="duelTitle">ПРИГЛАШЕНИЕ В ИГРУ</small><div class="duelAvatar" id="duelAvatar">IBI</div><h2 id="duelName"></h2><div class="gold" id="duelRating"></div><p id="duelDescription"></p><b class="purple" id="duelType"></b><div class="duelBar"><div id="duelProgress"></div></div><small id="duelSeconds"></small><div class="duelActions"><button class="secondary" id="duelReject">Отклонить</button><button id="duelAccept">Принять</button></div></div></div>
 <nav>
 <button class="active" onclick="show('home')"><span>◉</span>Game</button>
-<button onclick="show('top')"><span>♜</span>ТОП</button>
+<button onclick="show('top')"><span>⛀</span>ТОП</button>
 <button onclick="show('skins')"><span>◈</span>Скины</button>
 <button onclick="show('wallet')"><span>☆</span>Баланс</button>
 </nav>
@@ -734,7 +734,7 @@ let onlineToken = 0;
 const hero = document.querySelector('.hero');
 
 hero.innerHTML = `
- <div class="ibiMatchBody"><div><span class="ibiOnlineLabel"><i></i> ОНЛАЙН</span><h2>Найти соперника</h2><p id="onlineStatus">Играй с реальными игроками</p></div><div class="ibiMatchArt" aria-hidden="true"><span>♜</span><span>♟</span></div></div>
+ <div class="ibiMatchBody"><div><span class="ibiOnlineLabel"><i></i> ОНЛАЙН</span><h2>Найти соперника</h2><p id="onlineStatus">Играй с реальными игроками</p></div><div class="ibiMatchArt" aria-hidden="true"><span>⛀</span><span>⛂</span></div></div>
  <button class="wide" id="searchButton" onclick="findOnline()">Найти игру <span aria-hidden="true">→</span></button>
 `;
 
@@ -1051,7 +1051,7 @@ async function ready(){await connectOnline();}
 let games=[],friends=[],loading=false,readyValue=true,spectateTimer=null,spectateId=null;
 const live=p=>Date.now()-Date.parse(p.last_seen||'')<45000;
 const gameFor=p=>games.find(g=>g.player1===p.id||g.player2===p.id);
-function draw(){const q=$('duelSearch').value.toLowerCase();const list=$('duelList');list.replaceChildren();$('onlineCount').textContent=roster.filter(live).length+' в сети';const sorted=[...roster].sort((a,b)=>Number(live(b))-Number(live(a)));for(const p of sorted.filter(p=>(p.username||'').toLowerCase().includes(q))){const g=gameFor(p),on=live(p),available=on&&p.ready_to_play&&!g;const row=document.createElement('div');row.className='socialPlayer';const av=document.createElement('div');av.className='socialAvatar';av.textContent=(p.username||'И').slice(0,1).toUpperCase();if(/^https:\/\//i.test(p.avatar||'')){const im=document.createElement('img');im.src=p.avatar;im.onerror=()=>im.remove();av.append(im)}const dot=document.createElement('i');dot.style.background=g?'#efbd55':on?'#44c66b':'#777d89';av.append(dot);const info=document.createElement('div');info.className='socialInfo';const name=document.createElement('b');name.textContent=p.username||'Игрок';const meta=document.createElement('small');meta.textContent='🏆 '+(p.rating??1200)+' · '+(g?'В игре':on?(p.ready_to_play?'В сети':'Не готов'):'Офлайн');meta.style.color=g?'#efbd55':on?'#44c66b':'#9299a8';info.append(name,meta);if(p.rating!==null&&p.rating!==undefined){const r=rankInfo(p.rating);const badgeRow=document.createElement('div');badgeRow.className='ibiRosterRank';const badge=document.createElement('img');badge.src=r.badge;badge.alt='';const text=document.createElement('span');text.textContent=r.current;text.style.color=r.color;badgeRow.append(badge,text);info.append(badgeRow);}const actions=document.createElement('div');actions.className='socialActions';const b=document.createElement('button');b.textContent=g?'Смотреть':'⚔ Пригласить';b.disabled=!g&&!available;b.onclick=()=>g?spectate(g.id):send(p);actions.append(b);const f=friends.find(x=>x.sender===p.id||x.receiver===p.id);const fb=document.createElement('button');fb.className='friendButton';fb.textContent=f?.status==='accepted'?'✓ Друг':f?.status==='pending'?(f.receiver===onlineUser.id?'Принять':'Заявка sent'.replace('sent','отправлена')):'+ Друг';fb.disabled=!!f&&!(f.status==='pending'&&f.receiver===onlineUser.id);fb.onclick=async()=>{fb.disabled=true;try{const res=f?await ibiDB.from('friends').update({status:'accepted'}).eq('id',f.id):await ibiDB.from('friends').insert({sender:onlineUser.id,receiver:p.id,status:'pending'});if(res.error)throw res.error;await refreshRoster()}catch(e){notice(e.message);fb.disabled=false}};actions.append(fb);if(f?.status==='pending'&&f.receiver===onlineUser.id){const no=document.createElement('button');no.className='friendButton';no.textContent='Отклонить';no.onclick=async()=>{const r=await ibiDB.from('friends').update({status:'declined'}).eq('id',f.id);if(r.error)notice(r.error.message);else await refreshRoster()};actions.append(no)}row.append(av,info,actions);list.append(row)}if(!list.children.length)list.textContent='Игроки не найдены';}
+function draw(){const q=$('duelSearch').value.toLowerCase();const list=$('duelList');list.replaceChildren();$('onlineCount').textContent=roster.filter(live).length+' в сети';const friendPriority=p=>friends.some(x=>(x.sender===p.id||x.receiver===p.id)&&x.status==='accepted')?2:friends.some(x=>x.sender===p.id&&x.status==='pending')?1:0;const sorted=[...roster].sort((a,b)=>friendPriority(b)-friendPriority(a)||Number(live(b))-Number(live(a)));for(const p of sorted.filter(p=>(p.username||'').toLowerCase().includes(q))){const g=gameFor(p),on=live(p),available=on&&p.ready_to_play&&!g;const row=document.createElement('div');row.className='socialPlayer';const av=document.createElement('div');av.className='socialAvatar';av.textContent=(p.username||'И').slice(0,1).toUpperCase();if(/^https:\/\//i.test(p.avatar||'')){const im=document.createElement('img');im.src=p.avatar;im.onerror=()=>im.remove();av.append(im)}const dot=document.createElement('i');dot.style.background=g?'#efbd55':on?'#44c66b':'#777d89';av.append(dot);const info=document.createElement('div');info.className='socialInfo';const name=document.createElement('b');name.textContent=p.username||'Игрок';const meta=document.createElement('small');meta.textContent='🏆 '+(p.rating??1200)+' · '+(g?'В игре':on?(p.ready_to_play?'В сети':'Не готов'):'Офлайн');meta.style.color=g?'#efbd55':on?'#44c66b':'#9299a8';info.append(name,meta);if(p.rating!==null&&p.rating!==undefined){const r=rankInfo(p.rating);const badgeRow=document.createElement('div');badgeRow.className='ibiRosterRank';const badge=document.createElement('img');badge.src=r.badge;badge.alt='';const text=document.createElement('span');text.textContent=r.current;text.style.color=r.color;badgeRow.append(badge,text);info.append(badgeRow);}const actions=document.createElement('div');actions.className='socialActions';const b=document.createElement('button');b.textContent=g?'Смотреть':'⚔ Пригласить';b.disabled=!g&&!available;b.onclick=()=>g?spectate(g.id):send(p);actions.append(b);const f=friends.find(x=>x.sender===p.id||x.receiver===p.id);const fb=document.createElement('button');fb.className='friendButton';fb.textContent=f?.status==='accepted'?'✓ Друг':f?.status==='pending'?(f.receiver===onlineUser.id?'Принять':'Заявка sent'.replace('sent','отправлена')):'+ Друг';fb.disabled=!!f&&!(f.status==='pending'&&f.receiver===onlineUser.id);fb.onclick=async()=>{fb.disabled=true;try{const res=f?await ibiDB.from('friends').update({status:'accepted'}).eq('id',f.id):await ibiDB.from('friends').insert({sender:onlineUser.id,receiver:p.id,status:'pending'});if(res.error)throw res.error;await refreshRoster()}catch(e){notice(e.message);fb.disabled=false}};actions.append(fb);if(f?.status==='pending'&&f.receiver===onlineUser.id){const no=document.createElement('button');no.className='friendButton';no.textContent='Отклонить';no.onclick=async()=>{const r=await ibiDB.from('friends').update({status:'declined'}).eq('id',f.id);if(r.error)notice(r.error.message);else await refreshRoster()};actions.append(no)}row.append(av,info,actions);list.append(row)}if(!list.children.length)list.textContent='Игроки не найдены';}
 $('duelSearch').oninput=draw;
 async function heartbeat(){if(!onlineUser||document.hidden)return;const r=await ibiDB.from('players').update({last_seen:new Date().toISOString(),online:true}).eq('id',onlineUser.id);if(r.error)notice(r.error.message)}
 async function refreshRoster(){if(loading||!onlineUser)return;loading=true;try{const [p,g,f]=await Promise.all([ibiDB.from('players').select('id,username,avatar,rating,last_seen,ready_to_play').order('rating',{ascending:false}).limit(500),ibiDB.from('games').select('id,player1,player2').eq('status','active'),ibiDB.from('friends').select('*')]);if(p.error)throw p.error;roster=p.data.filter(x=>x.id!==onlineUser.id);games=g.data||[];friends=f.data||[];if(g.error||f.error)notice((g.error||f.error).message);draw()}catch(e){notice('Ошибка списка: '+e.message)}finally{loading=false}}
@@ -1082,7 +1082,7 @@ const settings=document.createElement('div');settings.className='card v3settings
 
 const overlay=document.createElement('div');overlay.className='v3result';overlay.hidden=true;overlay.innerHTML='<div class="v3panel"><div class="v3trophy"></div><h1></h1><p></p><button class="wide" id="v3close">Продолжить</button></div>';document.body.append(overlay);$('v3close').onclick=()=>{overlay.hidden=true};
 function sparks(x,y,n=12){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='v3spark';e.style.cssText=`left:${x}px;top:${y}px;width:7px;height:7px;background:${['#ffd45d','#c28aff','#fff'][i%3]}`;document.body.append(e);const a=i/n*Math.PI*2,r=35+Math.random()*100;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px) rotate(200deg)`,opacity:0}],{duration:650}).onfinish=()=>e.remove()}}
-function result(win,draw=false){sound(draw?'draw':win?'win':'lose');overlay.querySelector('.v3trophy').textContent=draw?'🤝':win?'🏆':'♟';overlay.querySelector('h1').textContent=draw?'Ничья':win?'ПОБЕДА!':'ПОРАЖЕНИЕ';overlay.querySelector('p').textContent=draw?'Равная партия':win?'Отличная партия!':'Следующая партия — новый шанс';overlay.hidden=false;if(win&&!draw)sparks(innerWidth/2,innerHeight/2,36)}
+function result(win,draw=false){sound(draw?'draw':win?'win':'lose');overlay.querySelector('.v3trophy').textContent=draw?'🤝':win?'🏆':'⛂';overlay.querySelector('h1').textContent=draw?'Ничья':win?'ПОБЕДА!':'ПОРАЖЕНИЕ';overlay.querySelector('p').textContent=draw?'Равная партия':win?'Отличная партия!':'Следующая партия — новый шанс';overlay.hidden=false;if(win&&!draw)sparks(innerWidth/2,innerHeight/2,36)}
 const baseRender=render;render=function(){const el=$('board');const oldCells=[...el.children];const prev=last;const fresh=lastVersion!==version;const next=board.flat();let removed=[],added=[];if(!fresh&&prev&&prev.length===64&&next.length===64){for(let i=0;i<64;i++){if(prev[i]&&!next[i])removed.push(i);if(!prev[i]&&next[i])added.push(i)}}const rects=oldCells.map(c=>c.getBoundingClientRect());const ghosts=removed.map(i=>oldCells[i]?.querySelector('.piece')?.cloneNode(true));baseRender();if(added.length===1&&removed.length){const dest=added[0],src=removed.find(i=>Math.sign(prev[i])===Math.sign(next[dest]));const piece=el.children[dest]?.querySelector('.piece');if(src!==undefined&&piece&&rects[src]){const r=el.children[dest].getBoundingClientRect(),a=rects[src];piece.animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'translate(0,0)'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});const hits=removed.filter(i=>i!==src);hits.forEach(i=>{const g=ghosts[removed.indexOf(i)],b=rects[i];if(!g||!b)return;g.style.cssText+=`;position:fixed;left:${b.x+b.width*.11}px;top:${b.y+b.height*.11}px;width:${b.width*.78}px;height:${b.height*.78}px;z-index:999;pointer-events:none`;document.body.append(g);g.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.1) rotate(50deg)'}],{duration:280}).onfinish=()=>g.remove();sparks(b.x+b.width/2,b.y+b.height/2)});const crown=Math.abs(next[dest])>Math.abs(prev[src]);sound(crown?'king':hits.length?'hit':'move');if(crown)sparks(r.x+r.width/2,r.y+r.height/2);buzz()}}if(mode==='online'&&fresh)sound('found');if(mode==='online'&&ended&&!lastEnd&&onlineGame){result(onlineGame.winner===onlineUser?.id,!onlineGame.winner)}last=next.slice();lastVersion=version;lastEnd=ended;};
 const baseFinish=finish;finish=function(winner){baseFinish(winner);result(mode==='local'||winner===1,winner===0)};
 const inv=$('duelOverlay');if(inv)new MutationObserver(()=>{if(!inv.hidden&&!$('duelAccept').hidden)sound('invite')}).observe(inv,{attributes:true,attributeFilter:['hidden']});setInterval(()=>{$('searchButton')?.classList.toggle('searching',searching)},250);
@@ -1365,7 +1365,7 @@ body.ibi8-playing #game{animation:none}
   const panel=overlay.querySelector('.v3panel');
   panel.classList.add('ibi8-panel');
   panel.innerHTML=`
-    <div class="ibi-cat" role="img" aria-label="Робот-кот IBI"><div class="ibi-cat-shadow"></div><div class="ibi-cat-motion"><div class="ibi-cat-frame first"></div><div class="ibi-cat-frame second"></div></div><div class="ibi-cat-sparks" aria-hidden="true">${[[5,29],[85,17],[12,73],[92,55],[78,78],[27,9]].map(([x,y],i)=>`<i style="--x:${x}%;--y:${y}%;--delay:${i*.19}s"></i>`).join('')}</div><div class="v3trophy" aria-hidden="true">♟</div></div>
+    <div class="ibi-cat" role="img" aria-label="Робот-кот IBI"><div class="ibi-cat-shadow"></div><div class="ibi-cat-motion"><div class="ibi-cat-frame first"></div><div class="ibi-cat-frame second"></div></div><div class="ibi-cat-sparks" aria-hidden="true">${[[5,29],[85,17],[12,73],[92,55],[78,78],[27,9]].map(([x,y],i)=>`<i style="--x:${x}%;--y:${y}%;--delay:${i*.19}s"></i>`).join('')}</div><div class="v3trophy" aria-hidden="true">⛂</div></div>
     <h1>Партия завершена</h1><p>Результат матча</p>
     <div class="ibi8-result-stats" id="ibi8-stats">
       <div class="ibi8-rstat" id="ibi8-delta-box"><strong id="ibi8-delta">—</strong><small>РЕЙТИНГ</small></div>
@@ -1552,7 +1552,7 @@ body.ibi8-playing #game{animation:none}
 
     panel.querySelector('h1').textContent=kind==='win'?'Победа!':kind==='loss'?'Поражение':'Ничья';
     panel.querySelector('p').textContent=subtitle;
-    panel.querySelector('.v3trophy').textContent=kind==='win'?'🏆':kind==='loss'?'♟':'🤝';
+    panel.querySelector('.v3trophy').textContent=kind==='win'?'🏆':kind==='loss'?'⛂':'🤝';
     $('ibi8-stats').hidden=!remote;
     $('ibi-tr-change').hidden=mode!=='bot';
     const d=s?.rating_change;
@@ -1683,7 +1683,7 @@ section('history','История партий',`<div class="ibi9-tabs"><button 
 section('tournament','Турнир дня',`<div class="ibi9-panel ibi9-tourney"><div class="ibi9-gold">✦ ЕЖЕДНЕВНЫЙ ЗАЧЁТ</div><h2>До конца турнира</h2><strong id="ibi9-countdown">—</strong><p>3 очка за победу, 1 за ничью. Учитываются завершённые рейтинговые онлайн-партии. Новый день — в 00:00 по Бишкеку.</p><button class="ibi9-primary" onclick="show('home');findOnline()">Играть онлайн</button></div><h2>Таблица дня</h2><p id="ibi9-tour-status" class="ibi9-muted"></p><div id="ibi9-tour-list"></div>`);
 section('replay','Повтор партии',`<div id="ibi9-replay-label" class="ibi9-muted"></div><div id="ibi9-replay-board"></div><div class="ibi9-replay-controls"><button id="ibi9-prev">‹</button><button id="ibi9-play">▶</button><button id="ibi9-next">›</button></div><input id="ibi9-scrub" type="range" min="0" max="0" value="0" aria-label="Позиция повтора"><p id="ibi9-replay-position" class="ibi9-muted"></p><button class="ibi9-link" onclick="show('history')">К истории партий <span>›</span></button>`);
 const quick=document.querySelector('.ibiQuick');const action=(icon,title,desc,id)=>{const b=el('button','ibiAction ibi9-quick');b.innerHTML=`<span class="ibiActionIcon">${icon}</span><span><b>${title}</b><small>${desc}</small></span><span class="ibiChevron">›</span>`;b.onclick=()=>show(id);return b;};
-quick.prepend(action('♟','Друзья и игроки','Онлайн, дуэли и приглашения','friends'));quick.append(action('↶','История партий','Результаты и повторы','history'));
+quick.prepend(action('⛂','Друзья и игроки','Онлайн, дуэли и приглашения','friends'));quick.append(action('↶','История партий','Результаты и повторы','history'));
 const head=document.querySelector('.ibiProfileHead');const pbtn=el('button','ibi9-profile-btn','Профиль ›');pbtn.onclick=()=>show('profile');head.append(pbtn);
 const social=document.querySelector('.social');if(social)$('ibi9-social').append(social);
 const missions=$('missionRows')?.closest('.card');if(missions)$('ibi9-missions').append(missions);
@@ -1712,7 +1712,7 @@ function paintHistory(){const list=$('ibi9-history-list');list.replaceChildren()
 async function loadHistory(){paintHistory();if(histTab!=='online')return;await hub();if(hubData)return;try{await connectOnline();const id=onlineUser.id,r=await ibiDB.from('games').select('id,player1,player2,winner,created_at,board').or('player1.eq.'+id+',player2.eq.'+id).eq('status','finished').order('created_at',{ascending:false}).limit(40);if(r.error)throw r.error;const ids=[...new Set(r.data.map(g=>g.player1===id?g.player2:g.player1))];let names={};if(ids.length){const p=await ibiDB.from('players').select('id,username').in('id',ids);if(!p.error)names=Object.fromEntries(p.data.map(p=>[p.id,p.username]));}onlineRows=r.data.map(g=>{const own=history.find(h=>h.id===g.id);return {id:g.id,type:'online',date:g.created_at,opponent:names[g.player1===id?g.player2:g.player1]||'Онлайн-соперник',outcome:!g.winner?'draw':g.winner===id?'win':'loss',frames:own?.frames||(validBoard(g.board)?[g.board]:[]),partial:own?.partial??true};});paintHistory();}catch{paintHistory();}}
 for(const b of $('history').querySelectorAll('[data-hist]'))b.onclick=()=>{histTab=b.dataset.hist;for(const x of $('history').querySelectorAll('[data-hist]'))x.classList.toggle('chosen',x===b);loadHistory();};
 let replayFrames=[],position=0,playing=null;function stopReplay(){clearInterval(playing);playing=null;$('ibi9-play').textContent='▶';}
-function drawReplay(){const root=$('ibi9-replay-board');root.replaceChildren();const b=replayFrames[position];if(!validBoard(b))return;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=el('div','ibi9-square '+((r+c)%2?'dark':'light'));const p=b[r][c];if(p)sq.append(el('span','ibi9-piece '+(p>0?'white':'black'),Math.abs(p)===2?'♛':''));root.append(sq);}$('ibi9-scrub').value=position;$('ibi9-replay-position').textContent=`Позиция ${position+1} из ${replayFrames.length}`;$('ibi9-prev').disabled=position===0;$('ibi9-next').disabled=position>=replayFrames.length-1;}
+function drawReplay(){const root=$('ibi9-replay-board');root.replaceChildren();const b=replayFrames[position];if(!validBoard(b))return;for(let r=0;r<8;r++)for(let c=0;c<8;c++){const sq=el('div','ibi9-square '+((r+c)%2?'dark':'light'));const p=b[r][c];if(p)sq.append(el('span','ibi9-piece '+(p>0?'white':'black'),Math.abs(p)===2?'◎':''));root.append(sq);}$('ibi9-scrub').value=position;$('ibi9-replay-position').textContent=`Позиция ${position+1} из ${replayFrames.length}`;$('ibi9-prev').disabled=position===0;$('ibi9-next').disabled=position>=replayFrames.length-1;}
 async function openReplay(h,button){let frames=h.frames||[],partial=h.partial;if(h.has_replay){button.disabled=true;try{const res=await ibiDB.rpc('ibi_v9_replay',{p_game:h.id});if(res.error)throw res.error;const results=res.data?.frames||[];if(results.length){frames=results;partial=!res.data.complete;}}catch{}finally{button.disabled=false;}}frames=frames.filter(validBoard);if(!frames.length){alert('Повтор пока недоступен');return;}stopReplay();replayFrames=frames;position=0;$('ibi9-scrub').max=frames.length-1;$('ibi9-replay-label').textContent=(h.opponent||'Партия')+(partial?' · доступные позиции (не полный повтор)':'');show('replay');drawReplay();}
 $('ibi9-prev').onclick=()=>{stopReplay();position=Math.max(0,position-1);drawReplay();};$('ibi9-next').onclick=()=>{stopReplay();position=Math.min(replayFrames.length-1,position+1);drawReplay();};$('ibi9-scrub').oninput=e=>{stopReplay();position=Number(e.target.value);drawReplay();};$('ibi9-play').onclick=()=>{if(playing){stopReplay();return;}if(position===replayFrames.length-1)position=0;drawReplay();$('ibi9-play').textContent='Ⅱ';playing=setInterval(()=>{if(position>=replayFrames.length-1){stopReplay();return;}position++;drawReplay();},650);};
 const origShow=show;show=function(id){if(id!=='replay')stopReplay();const out=origShow(id);if(['profile','friends','history','tournament','replay','training'].includes(id)){document.querySelector('nav button')?.classList.add('active');window.scrollTo(0,0);}if(id==='top')globalTop();if(id==='tournament'||id==='profile')hub(true);if(id==='history')loadHistory();return out;};
@@ -1721,6 +1721,149 @@ const searchButton=$('searchButton');setInterval(()=>{searchButton.classList.tog
 const mr=$('missionRows');if(mr){const update=()=>{for(const row of mr.children){if(row.querySelector('.ibi9-bar'))continue;const match=row.querySelector('p')?.textContent.match(/(\d+)\/(\d+)/);if(match){const bar=el('div','ibi9-bar'),fill=el('i');fill.style.width=Math.min(100,+match[1]/Math.max(1,+match[2])*100)+'%';bar.append(fill);row.insertBefore(bar,row.querySelector('button'));}}};new MutationObserver(update).observe(mr,{childList:true,subtree:true});update();}
 })();
 
+</script>
+<style>
+/* IBI CHECKERS 9.1 — original checkers-first visual design */
+#home{--ibi-line:#46395f;--ibi-muted:#b7aaca}
+#home .ibiHomeHeader{margin-bottom:11px}
+#home .ibiProfile{padding:13px;background:radial-gradient(ellipse at 0% 0%,#42315d 0%,transparent 55%),linear-gradient(145deg,#211b35,#161827);border-color:#69538b}
+#home .ibiAvatar{width:52px;height:52px;border-radius:16px}
+#home .ibiAvatar img{border-radius:14px}
+#home .ibiStatGrid{gap:7px;margin:11px 0}
+#home .ibiStatGrid>div{padding:8px 7px;background:#13122591;border-color:#4f416a}
+#home .ibiRankTrack{padding-top:8px}
+#home .ibiRankEmblem{width:52px;height:52px;flex-basis:52px}
+#home .ibiRankLine{margin-top:0}
+#home .ibiRankTrack .progress{margin:5px 0}
+#home .ibiMatch{position:relative;background:linear-gradient(125deg,#3e246e,#2b2057 55%,#243353)!important;border-color:#b292ff;border-radius:23px;box-shadow:0 10px 24px #08051666,inset 0 1px 0 #d8bcff55}
+#home .ibiMatchBody{min-height:96px}
+#home .ibiMatchBody h2{font-size:clamp(20px,5.8vw,26px);line-height:1.15;letter-spacing:-.5px}
+#home .ibiOnlineLabel{color:#83f2cf}
+#home #searchButton{background:linear-gradient(105deg,#d8bcff,#ad7bff 65%,#9f83f3)!important;box-shadow:inset 0 1px 0 #f0e0ff77,0 5px 14px #100a2a60}
+#home .ibiMatchArt{width:94px;height:94px;border:1px solid #c4abff65;isolation:isolate;display:block;overflow:visible;transform:rotate(-10deg);background:repeating-conic-gradient(#9380c855 0% 25%,#27234380 0% 50%) 0 0/32px 32px;box-shadow:0 9px 16px #100a2a90,inset 0 0 18px #100a2a55;border-radius:19px}
+#home .ibiMatchArt::before{content:"";position:absolute;inset:-22px;background:radial-gradient(ellipse,#b798ff48,transparent 67%);z-index:-1;pointer-events:none}
+.ibi91-hero-piece{position:absolute;width:51px;height:51px;border-radius:50%;background:radial-gradient(circle at 32% 25%,#fff3ff,#e6c5ff 30%,#bc8dff 65%,#7749b7);border:2px solid #ead6ff;box-shadow:0 6px 0 #644197,0 12px 12px #07041199,inset 0 0 0 3px #ffffff40;display:grid;place-items:center}
+.ibi91-hero-piece::after{content:"";width:66%;height:66%;border:2px solid #fff6;border-radius:50%;box-shadow:0 0 0 1px #8054a988,inset 0 0 5px #7e4eaf55}
+.ibi91-hero-piece.a{top:4px;left:5px;transform:rotateX(25deg);animation:ibi91Float 3.4s ease-in-out infinite}
+.ibi91-hero-piece.b{right:3px;bottom:4px;background:radial-gradient(circle at 30% 23%,#7c689a,#3b2f55 42%,#171522 80%);border-color:#9e85bf;box-shadow:0 6px 0 #12101d,0 12px 12px #070411aa,inset 0 0 0 3px #fff2;animation:ibi91Float 3.4s .6s ease-in-out infinite}
+@keyframes ibi91Float{0%,100%{transform:translateY(0) rotateX(25deg)}50%{transform:translateY(-4px) rotateX(25deg)}}
+#home .ibiQuick{display:flex;flex-direction:column;gap:8px;margin:0}
+#home .ibiAction,#training .ibiLocal{width:100%;min-height:70px;gap:12px;padding:12px 13px;border-radius:17px;border:1px solid #493a63;background:linear-gradient(118deg,#29213d,#201c30)!important;box-shadow:inset 0 1px 0 #d2baff10;text-align:left}
+#home .ibiAction>span:nth-child(2),#training .ibiLocal>span:nth-child(2){flex:1;min-width:0}
+#home .ibiAction b,#training .ibiLocal b{font-size:16px;font-weight:750;line-height:1.15;letter-spacing:-.2px}
+#home .ibiAction small,#training .ibiLocal small{font-size:12px;color:#b6acca;margin-top:4px;line-height:1.3}
+#home .ibiActionIcon,#training .ibiActionIcon,#home .ibi9-trophy{width:43px;height:43px;border-radius:13px;background:linear-gradient(145deg,#514077,#32264c);box-shadow:inset 0 1px 0 #fff1;flex:none}
+#home .ibiFriend{background:linear-gradient(120deg,#252c46,#211e34)!important}
+#home .ibiFriend .ibiActionIcon{background:linear-gradient(145deg,#3d526b,#253549)}
+#home .ibiPractice .ibiActionIcon{background:linear-gradient(140deg,#5d4936,#3a2e38)}
+#training .ibiLocal{display:flex;margin-top:17px}
+#training .ibiLocal .ibiActionIcon{background:linear-gradient(140deg,#2c5254,#243342)}
+#home .ibi91-stars .ibiActionIcon{background:linear-gradient(145deg,#66502e,#352839)}
+#home .ibiTournament{padding:12px 13px!important;margin:10px 0!important;background:linear-gradient(120deg,#41304a,#231e34)!important;border-radius:17px;border:1px solid #765b76}
+#home .ibi9-tournament-home{gap:12px}
+#home .ibi9-tournament-home b{font-size:16px}
+#home .ibi9-trophy{background:linear-gradient(145deg,#73552f,#473243)}
+#home .ibiChevron{color:#c7addf}
+#home button.ibiAction:active,#training .ibiLocal:active,#home .ibiTournament:active{transform:scale(.985);filter:brightness(1.13)}
+/* Engraved checker pieces; a shared, original icon family. */
+.ibi91-icon{position:relative;width:36px;height:36px;display:inline-block;vertical-align:middle;color:var(--ic-edge,#ddc5ff);flex:none;--ic-light:#eee1ff;--ic-mid:#bd91fa;--ic-shade:#7852b4;--ic-edge:#e0c7ff;--ic-base:#51317b}
+.ibi91-icon::before,.ibi91-icon::after{box-sizing:border-box;position:absolute;content:""}
+.ibi91-icon .ibi91-disc{position:absolute;width:22px;height:22px;left:7px;top:6px;border-radius:50%;background:radial-gradient(circle at 29% 23%,var(--ic-light),var(--ic-mid) 44%,var(--ic-shade));border:1px solid var(--ic-edge);box-shadow:0 3px 0 var(--ic-base),0 5px 5px #0006,inset 0 0 0 2px #ffffff38}
+.ibi91-icon .ibi91-disc::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px solid #ffffff9c;box-shadow:0 0 0 1px #0003}
+.ibi91-icon.duo{--ic-light:#e3ffff;--ic-mid:#6cd2de;--ic-shade:#37879d;--ic-edge:#b8eef8;--ic-base:#1e5b70}
+.ibi91-icon.duo .ibi91-disc:first-child{left:2px;top:3px}
+.ibi91-icon.duo .ibi91-disc:last-child{left:13px;top:12px;--ic-light:#dbbeff;--ic-mid:#9d73ed;--ic-shade:#6244a2;--ic-edge:#d8c0ff;--ic-base:#45316c}
+.ibi91-icon.tactics,.ibi91-icon.medal,.ibi91-icon.coins{--ic-light:#fff4be;--ic-mid:#edbd61;--ic-shade:#b47b2a;--ic-edge:#fff0a6;--ic-base:#805426}
+.ibi91-icon.tactics .ibi91-disc{left:10px;top:3px;width:22px;height:22px}
+.ibi91-icon.tactics::before{width:23px;height:23px;left:2px;top:10px;border-radius:6px;background:repeating-conic-gradient(#e9ae6077 0% 25%,#523a3522 0% 50%) 0 0/10px 10px;border:1px solid #e9bd7777;transform:rotate(-9deg)}
+.ibi91-icon.medal .ibi91-disc{left:6px;top:2px;width:24px;height:24px;z-index:1}
+.ibi91-icon.medal::after{width:17px;height:17px;left:10px;top:16px;background:linear-gradient(90deg,#e5ad60,#a8703b,#e5ad60);clip-path:polygon(0 0,100% 0,95% 100%,50% 72%,5% 100%)}
+.ibi91-icon.history .ibi91-disc{left:9px;top:9px;width:20px;height:20px;opacity:.8}
+.ibi91-icon.history::before{width:31px;height:31px;left:2px;top:2px;border:2px solid #c6aaf9;border-left-color:transparent;border-radius:50%;transform:rotate(22deg)}
+.ibi91-icon.history::after{left:1px;top:4px;width:0;height:0;border-left:6px solid transparent;border-right:6px solid transparent;border-top:8px solid #ddc5ff;transform:rotate(36deg)}
+.ibi91-icon.coins .ibi91-disc:first-child{left:3px;top:10px}
+.ibi91-icon.coins .ibi91-disc:last-child{left:12px;top:3px}
+.ibi91-icon.skins .ibi91-disc:first-child{left:2px;top:4px;--ic-mid:#ed91ce;--ic-shade:#ab448f;--ic-edge:#ffcaeb}
+.ibi91-icon.skins .ibi91-disc:last-child{left:13px;top:11px;--ic-mid:#6acbd5;--ic-shade:#377d98;--ic-edge:#b2f5ff;--ic-base:#264e64}
+#home .ibi91-icon .ibi91-disc,#training .ibi91-icon .ibi91-disc{pointer-events:none}
+nav .ibi91-nav-icon{display:grid;place-items:center;height:30px;margin:0 auto 4px;line-height:1}
+nav .ibi91-nav-icon .ibi91-icon{transform:scale(.82);transform-origin:center}
+nav .ibi91-nav-icon .ibi91-icon .ibi91-disc{display:block;margin:0}
+nav button:not(.active) .ibi91-nav-icon{filter:saturate(.35);opacity:.77}
+nav button.active .ibi91-nav-icon{filter:drop-shadow(0 0 5px #a67cff87)}
+nav button{min-width:0}
+#home #ibi91-social-home{margin:13px 0 0}
+#home #ibi91-social-home .readyRow{padding:13px;background:linear-gradient(120deg,#233e3c,#1c2637);border:1px solid #385d5c;border-radius:17px}
+#home #ibi91-social-home .readyRow b{font-size:15px}
+#home #ibi91-social-home .readyRow p{color:#b1c9cb;font-size:12px;margin:4px 0 0}
+#home .ibi91-friends-link{padding:8px 11px!important;background:#3d2c59!important;border:1px solid #654b87!important;color:#e2c9ff!important;border-radius:11px!important;box-shadow:none!important;font-size:12px!important;white-space:nowrap}
+#home #ibi91-social-home .socialHead{letter-spacing:0;gap:8px;margin:16px 0 10px;flex-wrap:wrap}
+#home #ibi91-social-home .socialHead b{font-size:16px}
+#home #ibi91-social-home .socialHead #onlineCount{font-size:11px;color:#88e7c4}
+#home #ibi91-social-home #duelSearch{display:none}
+#home #ibi91-social-home .socialPlayer{background:linear-gradient(120deg,#231f35,#1b1c2b);border-color:#443955;border-radius:15px;padding:10px;margin:7px 0}
+#home #ibi91-social-home .socialActions button{border-radius:9px}
+#home #ibi91-social-home .socialPlayer:nth-of-type(n+7){display:none}
+.ibi91-footer{text-align:center;color:#a9a0ba;font-size:12px;margin:18px 0 4px}
+#profile .v3settings{margin:16px 0;border:1px solid #4d3c66;background:#211b30;border-radius:17px;padding:13px}
+#profile .v3settings b{flex-basis:100%}
+#profile .v3settings label{display:flex;gap:9px;align-items:center;flex-basis:100%;font-size:13px}
+#profile .v3settings input{max-width:100%}
+@media(max-width:350px){#home .ibiMatchArt{height:78px;width:78px}.ibi91-hero-piece{width:43px;height:43px}#home .ibiAction b{font-size:15px}#home .ibiAction small{font-size:11px}#home .ibiActionIcon{width:38px;height:38px}#home #ibi91-social-home .socialHead{gap:5px}}
+@media(prefers-reduced-motion:reduce){.ibi91-hero-piece{animation:none!important}}
+</style>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id);
+const el=(tag,cls,content)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(content!==undefined)n.textContent=content;return n;};
+const icon=(type)=>{const g=el('i','ibi91-icon '+type);g.setAttribute('aria-hidden','true');g.append(el('i','ibi91-disc'));if(['duo','coins','skins'].includes(type))g.append(el('i','ibi91-disc'));return g;};
+const setIcon=(node,type)=>{if(node)node.replaceChildren(icon(type));};
+const home=$('home'),quick=home.querySelector('.ibiQuick'),training=$('training'),profile=$('profile');
+const hero=home.querySelector('.ibiMatchArt');
+if(hero){hero.replaceChildren(el('i','ibi91-hero-piece a'),el('i','ibi91-hero-piece b'));}
+setIcon(home.querySelector('.ibi9-trophy'),'medal');
+const invite=quick.querySelector('.ibiFriend'),practice=quick.querySelector('.ibiPractice'),local=quick.querySelector('.ibiLocal');
+const previous=[...quick.querySelectorAll('.ibi9-quick')];
+const friendsButton=previous.find(b=>b.textContent.includes('Друзья и игроки'));
+const history=previous.find(b=>b.textContent.includes('История партий'));
+if(friendsButton)friendsButton.remove();
+setIcon(invite?.querySelector('.ibiActionIcon'),'duo');
+setIcon(practice?.querySelector('.ibiActionIcon'),'tactics');
+setIcon(local?.querySelector('.ibiActionIcon'),'duo');
+setIcon(history?.querySelector('.ibiActionIcon'),'history');
+if(practice)practice.querySelector('small').textContent='ИИ-тренер и игра вдвоём';
+if(local)training.querySelector('.ibi-tr-wrap').append(local);
+const wallet=el('button','ibiAction ibi91-stars');wallet.type='button';
+wallet.innerHTML='<span class="ibiActionIcon"></span><span><b>Баланс и звёзды</b><small>Игровые монеты и Telegram Stars</small></span><span class="ibiChevron">›</span>';
+setIcon(wallet.querySelector('.ibiActionIcon'),'coins');wallet.onclick=()=>show('wallet');
+quick.append(invite,practice,history,wallet);
+const social=document.querySelector('.social'),socialHome=el('div');socialHome.id='ibi91-social-home';
+quick.after(socialHome);socialHome.append(social);
+const socialHead=social.querySelector('.socialHead');
+socialHead.querySelector('b').textContent='Друзья и игроки';
+const more=el('button','ibi91-friends-link','Найти игроков ›');more.type='button';
+more.onclick=()=>{show('friends');};
+socialHead.append(more);
+const search=$('duelSearch');
+const originalShow=show;
+show=function(id){
+  if(id==='friends'){$('ibi9-social').append(social);more.hidden=true;search.placeholder='Найти друзей и игроков';}
+  else if(id==='home'){socialHome.append(social);more.hidden=false;if(search.value){search.value='';search.dispatchEvent(new Event('input'));}}
+  const result=originalShow(id);
+  if(id==='home')window.scrollTo(0,0);
+  return result;
+};
+const settings=home.querySelector('.v3settings');
+if(settings)profile.append(settings);
+for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
+const footer=el('p','ibi91-footer','IBI CHECKERS · 9.1');home.append(footer);
+const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
+for(let i=0;i<navButtons.length;i++){
+  const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
+  b.replaceChildren(n,document.createTextNode(['Игра','ТОП','Скины','Баланс'][i]||''));
+}
+})();
 </script>
 </body>
 </html>
