@@ -171,6 +171,33 @@ body{background:radial-gradient(ellipse at 50% 0,#30204d 0,transparent 55%),#0c0
 @media(prefers-reduced-motion:reduce){.ibi-cat *,.ibi-cat::before{animation:none!important}.ibi-cat-frame.first{opacity:1!important}.ibi-cat-frame.second,.ibi-cat-sparks{opacity:0!important}}
 
 </style>
+<style>
+/* IBI training center — original purple dashboard, matching the app. */
+body.ibi-tr-screen{padding:0 14px 18px;background:radial-gradient(ellipse at top,#291b40 0,#15101f 36%,#0c0b14 77%)}
+body.ibi-tr-screen nav{display:none!important}
+#training .ibi-tr-wrap{max-width:500px;margin:auto;padding:max(12px,env(safe-area-inset-top)) 0 max(10px,env(safe-area-inset-bottom));display:grid;gap:13px}
+#training .ibi-tr-back{width:max-content;background:none!important;box-shadow:none;color:#e5d8ff;font-size:15px;padding:10px 0;margin:0}
+#training .ibi-tr-intro{min-height:88px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#training h1{font-size:30px;letter-spacing:-.8px;text-shadow:none;margin:0;line-height:1.1}
+#training .ibi-tr-intro p{font-size:14px;margin:7px 0 0;color:#bdb0d3}
+#training .ibi-tr-cat{width:100px;height:100px;flex:none;background:var(--ibi-cat-idle) center/contain no-repeat;filter:drop-shadow(0 0 14px #a463ed50);animation:ibi-cat-breathe 3s ease-in-out infinite}
+#training .ibi-tr-switch{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:#1e192c;border:1px solid #473555;padding:5px;border-radius:15px}
+#training .ibi-tr-switch button{font-size:14px;border-radius:11px;padding:12px 5px;box-shadow:none;margin:0;background:transparent;color:#9b8db6}
+#training .ibi-tr-switch button[aria-pressed=true]{background:linear-gradient(135deg,#684b9a,#46315e);color:#fff;border:1px solid #9571c5}
+#training .ibi-tr-description{font-size:12px;line-height:1.5;color:#c5b9d7;margin:0 3px 2px;min-height:36px}
+#training .ibi-tr-list{display:grid;gap:9px}
+#training .ibi-tr-level{width:100%;display:flex;align-items:center;gap:11px;border:1px solid #4a3b61;border-radius:17px;min-height:80px;padding:10px;background:linear-gradient(143deg,#261f38,#191626);text-align:left;box-shadow:0 4px 14px #0003;color:#f3ecff;margin:0;transition:transform .15s,border-color .15s}
+#training .ibi-tr-level:active{transform:scale(.985);border-color:var(--level)}
+#training .ibi-tr-emblem{flex:0 0 48px;height:48px;border-radius:13px;background:color-mix(in srgb,var(--level) 20%,#241b33);border:1px solid color-mix(in srgb,var(--level) 65%,#241b33);display:grid;place-items:center;color:var(--level);font-size:21px;font-weight:800;text-shadow:0 0 11px var(--level)}
+#training .ibi-tr-text{min-width:0;flex:1;display:grid;gap:5px}#training .ibi-tr-text b{font-size:16px;white-space:nowrap}#training .ibi-tr-text small{color:#a99bbb;font-size:11px;line-height:1.3;font-weight:400}
+#training .ibi-tr-bars{display:flex;gap:3px;align-items:flex-end;flex:none}#training .ibi-tr-bars i{display:block;width:5px;border-radius:3px;background:#4b415d;height:var(--bar)}#training .ibi-tr-bars i.on{background:var(--level);box-shadow:0 0 9px color-mix(in srgb,var(--level) 30%,transparent)}
+#training .ibi-tr-chevron{font-weight:400;font-size:18px;color:#aa9abb}
+#training .ibi-tr-note{text-align:center;color:#9888b0;font-size:11px;margin:2px 0 0}
+#game .ibi-tr-bot-avatar{background:radial-gradient(ellipse,#634199,#261b38)!important}#game .ibi-tr-bot-avatar::after{content:"";position:absolute;inset:0;background:var(--ibi-cat-idle) center/contain no-repeat}
+@media(max-width:350px){#training .ibi-tr-level{gap:8px;padding:8px;min-height:71px}#training .ibi-tr-emblem{flex-basis:40px;height:40px}#training .ibi-tr-text b{font-size:14px}#training .ibi-tr-text small{font-size:10px}#training .ibi-tr-cat{width:82px;height:82px}}
+@media(prefers-reduced-motion:reduce){#training .ibi-tr-cat{animation:none}}
+
+</style>
 </head>
 <body>
 
@@ -202,10 +229,21 @@ body{background:radial-gradient(ellipse at 50% 0,#30204d 0,transparent 55%),#0c0
 </div>
 <div class="ibiQuick">
   <button class="ibiAction ibiFriend" onclick="invite()"><span class="ibiActionIcon">♟</span><span><b>Пригласить друга</b><small>Игра через Telegram</small></span><span class="ibiChevron">›</span></button>
-  <button class="ibiAction ibiPractice" onclick="startGame('bot')"><span class="ibiActionIcon">◈</span><span><b>Тренировка</b><small>Против компьютера</small></span><span class="ibiChevron">›</span></button>
+  <button class="ibiAction ibiPractice" onclick="show('training')"><span class="ibiActionIcon">◈</span><span><b>Тренировка</b><small>Против компьютера</small></span><span class="ibiChevron">›</span></button>
   <button class="ibiAction ibiLocal" onclick="startGame('local')"><span class="ibiActionIcon">♜</span><span><b>Играть вдвоём</b><small>На одном телефоне</small></span><span class="ibiChevron">›</span></button>
 </div>
 <div class="card ibiTournament"><div><b>🏆 Турниры</b><small>Пока не подключены</small></div></div>
+</section>
+
+<section id="training" class="page" aria-labelledby="ibi-tr-title">
+  <div class="ibi-tr-wrap">
+    <button class="ibi-tr-back" type="button" onclick="show('home')">‹ Главная</button>
+    <div class="ibi-tr-intro"><div><h1 id="ibi-tr-title">ИИ-тренер</h1><p>Выбери режим и уровень</p></div><div class="ibi-tr-cat" aria-hidden="true"></div></div>
+    <div class="ibi-tr-switch" role="group" aria-label="Режим тренировки"><button id="ibi-tr-normal" type="button" aria-pressed="true">Шашки</button><button id="ibi-tr-giveaway" type="button" aria-pressed="false">Поддавки</button></div>
+    <p class="ibi-tr-description" id="ibi-tr-rule">Классическая игра: забери все шашки или заблокируй ходы соперника.</p>
+    <div class="ibi-tr-list" id="ibi-tr-levels"></div>
+    <p class="ibi-tr-note">Тренировки не меняют онлайн-рейтинг.</p>
+  </div>
 </section>
 
 <section id="game" class="page">
@@ -288,6 +326,121 @@ body{background:radial-gradient(ellipse at 50% 0,#30204d 0,transparent 55%),#0c0
 <button onclick="show('wallet')"><span>☆</span>Баланс</button>
 </nav>
 
+<script>
+/* IBI training engine: independent, deterministic legal-move generation and bounded alpha-beta. */
+function createIbiEngine(){
+ 'use strict';
+ const dirs=[[-1,-1],[-1,1],[1,-1],[1,1]],inside=(r,c)=>r>=0&&r<8&&c>=0&&c<8;
+ const levels=[{depth:0,ms:30,nodes:1000},{depth:1,ms:70,nodes:5000},{depth:3,ms:200,nodes:22000},{depth:5,ms:470,nodes:95000},{depth:8,ms:1000,nodes:250000}];
+ function steps(b,i,capture,blocked){
+  const p=b[i],r=i>>3,c=i&7,out=[];if(!p)return out;
+  for(const [dr,dc] of dirs){
+   if(Math.abs(p)===2){let hit=-1;for(let n=1;n<8;n++){const a=r+dr*n,d=c+dc*n,j=a*8+d;if(!inside(a,d)||blocked.has(j))break;const q=b[j];if(q){if(!capture||hit!==-1||Math.sign(q)===Math.sign(p))break;hit=j;}else if(capture?hit!==-1:true)out.push({from:i,to:j,hit});}}
+   else if(capture){const a=r+dr,d=c+dc,x=r+2*dr,y=c+2*dc,h=a*8+d,j=x*8+y;if(inside(x,y)&&inside(a,d)&&!blocked.has(h)&&!blocked.has(j)&&b[h]*p<0&&!b[j])out.push({from:i,to:j,hit:h});}
+   else if(dr===-Math.sign(p)){const a=r+dr,d=c+dc,j=a*8+d;if(inside(a,d)&&!b[j]&&!blocked.has(j))out.push({from:i,to:j,hit:-1});}
+  }return out;
+ }
+ function doStep(b,m,blocked){const q=b.slice(),next=new Set(blocked);let p=q[m.from];q[m.from]=0;if(m.hit!==-1){q[m.hit]=0;next.add(m.hit);}if(p===1&&(m.to>>3)===0||p===-1&&(m.to>>3)===7)p*=2;q[m.to]=p;return {b:q,blocked:next};}
+ function turns(b,side,chain=-1,blocked=new Set(),guard=()=>{}){
+  const out=[],captures=[];const indices=chain>=0?[chain]:Array.from({length:64},(_,i)=>i);
+  for(const i of indices)if(Math.sign(b[i])===side)captures.push(...steps(b,i,true,blocked));
+  if(captures.length){
+   function walk(board,forbidden,m,path){guard();const next=doStep(board,m,forbidden),p=path.concat(m),following=steps(next.b,m.to,true,next.blocked);if(!following.length){out.push({b:next.b,path:p});return;}for(const a of following)walk(next.b,next.blocked,a,p);}
+   for(const m of captures)walk(b,blocked,m,[]);
+  }else if(chain<0){for(const i of indices)if(Math.sign(b[i])===side)for(const m of steps(b,i,false,blocked)){guard();out.push({b:doStep(b,m,blocked).b,path:[m]});}}
+  return out;
+ }
+ function evalPosition(b,side,giveaway){let value=0,own=0,opp=0;
+  for(let i=0;i<64;i++){const p=b[i];if(!p)continue;const color=Math.sign(p),r=i>>3,c=i&7,king=Math.abs(p)===2,dist=color===1?7-r:r,center=7-(Math.abs(r-3.5)+Math.abs(c-3.5));
+   if(giveaway){const v=king?122:100;value-=color*v;const cap=steps(b,i,true,new Set()).length;value-=color*Math.min(cap,3)*6;value+=color*center*0.5;}
+   else{value+=color*((king?315:100)+(king?center*3:dist*5+center*3+(dist===0?8:0))+(c===0||c===7?4:0));}
+   if(color===side)own++;else opp++;
+  }
+  if(!own)return giveaway?19000:-19000;if(!opp)return giveaway?-19000:19000;return value*side;
+ }
+ function choose(input){
+  const {board,side=-1,level=3,giveaway=false,chain=-1,blocked=[]}=input;const config=levels[Math.max(0,Math.min(4,level-1))];const now=()=>performance.now();const start=now(),deadline=start+(input.limitMs??config.ms);let nodes=0,completeDepth=0;const timeout={};
+  const guard=()=>{if(++nodes>config.nodes||now()>deadline)throw timeout;};
+  function randomTurn(){let b=board,forbidden=new Set(blocked),isChain=chain>=0,at=chain,path=[];while(true){const indices=isChain?[at]:Array.from({length:64},(_,i)=>i);let legal=[];for(const i of indices)if(Math.sign(b[i])===side)legal.push(...steps(b,i,true,forbidden));if(!legal.length&&!isChain)for(const i of indices)if(Math.sign(b[i])===side)legal.push(...steps(b,i,false,forbidden));if(!legal.length)break;const m=legal[Math.floor(Math.random()*legal.length)];path.push(m);if(m.hit<0)break;const next=doStep(b,m,forbidden);b=next.b;forbidden=next.blocked;at=m.to;isChain=true;}return{path,depth:0,nodes,ms:now()-start};}
+  if(level===1)return randomTurn();
+  let root;try{root=turns(board,side,chain,new Set(blocked),guard);}catch(e){if(e===timeout)return randomTurn();throw e;}if(!root.length)return{path:[],depth:0,nodes,ms:now()-start};
+  function order(list,toMove){return list.map(x=>({x,v:evalPosition(x.b,toMove,giveaway)})).sort((a,b)=>b.v-a.v).map(x=>x.x);}
+  let ordered=order(root,side),best=ordered[0],lastScore=evalPosition(best.b,side,giveaway);
+  function search(b,toMove,depth,alpha,beta,ply){guard();const legal=turns(b,toMove,-1,new Set(),guard);if(!legal.length)return giveaway?20000-ply:-20000+ply;
+   if(depth<=0)return evalPosition(b,toMove,giveaway);
+   let v=-Infinity;const sorted=order(legal,toMove);for(const candidate of sorted){const n=-search(candidate.b,-toMove,depth-1,-beta,-alpha,ply+1);if(n>v)v=n;if(n>alpha)alpha=n;if(alpha>=beta)break;}return v;
+  }
+  for(let depth=1;depth<=config.depth;depth++){
+    let roundBest=null,roundScore=-Infinity;const scored=[];
+    try{for(const m of ordered){guard();const score=-search(m.b,-side,depth-1,-Infinity,-roundScore,1);const noisy=level===2?score+(Math.random()-.5)*50:score;scored.push({m,score:noisy});if(noisy>roundScore){roundScore=noisy;roundBest=m;}}}
+    catch(e){if(e!==timeout)throw e;break;}
+    best=roundBest;lastScore=roundScore;completeDepth=depth;
+    ordered=scored.sort((a,b)=>b.score-a.score).map(x=>x.m);if(Math.abs(lastScore)>19500)break;
+  }
+  return{path:best.path,depth:completeDepth,nodes,ms:now()-start};
+ }
+ return {steps,turns,doStep,choose,evalPosition};
+}
+
+/* IBI trainer interface, worker and isolated practice state. */
+const ibiTrainingLevels=[
+ {name:'Новичок',text:'Учится ходить и часто ошибается',glyph:'I',color:'#8ce0a3'},
+ {name:'Лёгкий',text:'Смотрит на ближайший ход',glyph:'II',color:'#6ee2cf'},
+ {name:'Средний',text:'Просчитывает несколько ходов',glyph:'III',color:'#8ba7ff'},
+ {name:'Сложный',text:'Ищет тактику и длинные комбинации',glyph:'IV',color:'#dfabff'},
+ {name:'Эксперт',text:'Максимальная глубина расчёта',glyph:'V',color:'#f5ca79'}
+];
+let ibiTrainingLevel=3,ibiTrainingVariant='normal',ibiBotPlan=[],ibiBotTimer=null,ibiBotWorker=null,ibiBotWorkerURL=null,ibiBotRequest=0,ibiBotWorkerTimer=null;
+let ibiTrainingHistory=new Map(),ibiQuietTurns=0,ibiPracticeEnd='';
+const ibiTrainingEngine=createIbiEngine();
+function ibiCancelBot(){
+ ibiBotRequest++;clearTimeout(ibiBotTimer);clearTimeout(ibiBotWorkerTimer);ibiBotTimer=null;ibiBotWorkerTimer=null;ibiBotPlan=[];
+ if(ibiBotWorker){ibiBotWorker.terminate();ibiBotWorker=null;}
+}
+function ibiInitialPractice(){ibiCancelBot();ibiPracticeEnd='';ibiQuietTurns=0;ibiTrainingHistory=new Map();ibiTrainingHistory.set(board.flat().join(',')+'|'+turn,1);}
+function ibiTrainingDraw(progress){
+ if(mode!=='bot')return false;
+ ibiQuietTurns=progress?0:ibiQuietTurns+1;
+ const k=board.flat().join(',')+'|'+turn,count=(ibiTrainingHistory.get(k)||0)+1;ibiTrainingHistory.set(k,count);
+ if(count>=3||ibiQuietTurns>=80){ibiPracticeEnd=count>=3?'Позиция повторилась трижды':'80 ходов без взятия и движения простой шашки';return true;}return false;
+}
+function ibiPracticeLive(v,request){return mode==='bot'&&!ended&&turn===-1&&version===v&&request===ibiBotRequest&&document.getElementById('game').classList.contains('active');}
+function ibiBotState(){return{board:board.flat(),side:-1,level:ibiTrainingLevel,giveaway:ibiTrainingVariant==='giveaway',chain:chain&&selected?key(...selected):-1,blocked:[...blocked]};}
+function ibiStepFromPlan(m){return m?legal().find(x=>key(...x.from)===m.from&&key(x.r,x.c)===m.to&&(x.hit?key(...x.hit):-1)===m.hit):null;}
+function ibiPickFallback(){const a=legal();return a.length?a[Math.floor(Math.random()*a.length)]:null;}
+function ibiRunBot(){
+ if(mode!=='bot'||turn!==-1||ended||!document.getElementById('game').classList.contains('active'))return;
+ const v=version,request=++ibiBotRequest;
+ clearTimeout(ibiBotTimer);
+ function playPlan(){if(!ibiPracticeLive(v,request))return;const step=ibiStepFromPlan(ibiBotPlan.shift());if(step){apply(step);return;}ibiBotPlan=[];const fallback=ibiPickFallback();if(fallback)apply(fallback);}
+ if(ibiBotPlan.length){ibiBotTimer=setTimeout(playPlan,230);return;}
+ ibiBotTimer=setTimeout(()=>{
+  if(!ibiPracticeLive(v,request))return;
+  const input=ibiBotState();
+  const done=result=>{if(!ibiPracticeLive(v,request))return;clearTimeout(ibiBotWorkerTimer);ibiBotWorkerTimer=null;if(ibiBotWorker)ibiBotWorker.onmessage=null;ibiBotPlan=Array.isArray(result?.path)?result.path:[];playPlan();};
+  const fallback=()=>{if(!ibiPracticeLive(v,request))return;try{done(ibiTrainingEngine.choose({...input,limitMs:Math.min(140,[30,70,140,140,140][ibiTrainingLevel-1])}));}catch{done(null);}};
+  try{
+   if(!ibiBotWorkerURL){const source=createIbiEngine.toString()+'; const engine=createIbiEngine(); self.onmessage=e=>{try{self.postMessage({request:e.data.request,result:engine.choose(e.data.input)})}catch{self.postMessage({request:e.data.request,result:null})}};';ibiBotWorkerURL=URL.createObjectURL(new Blob([source],{type:'text/javascript'}));}
+   if(!ibiBotWorker){ibiBotWorker=new Worker(ibiBotWorkerURL);}
+   ibiBotWorker.onmessage=e=>{if(e.data.request===request)done(e.data.result);};
+   ibiBotWorker.onerror=()=>{if(!ibiPracticeLive(v,request))return;clearTimeout(ibiBotWorkerTimer);ibiBotWorker?.terminate();ibiBotWorker=null;fallback();};
+   ibiBotWorker.postMessage({request,input});
+   ibiBotWorkerTimer=setTimeout(()=>{if(!ibiPracticeLive(v,request))return;ibiBotWorker?.terminate();ibiBotWorker=null;ibiBotWorkerTimer=null;fallback();},1800);
+  }catch{clearTimeout(ibiBotWorkerTimer);fallback();}
+ },ibiTrainingLevel===1?420:300);
+}
+function ibiSetupTraining(){
+ const $=id=>document.getElementById(id),list=$('ibi-tr-levels');
+ for(const [i,l] of ibiTrainingLevels.entries()){
+   const btn=document.createElement('button');btn.className='ibi-tr-level';btn.type='button';btn.dataset.level=i+1;btn.style.setProperty('--level',l.color);
+   btn.innerHTML=`<span class="ibi-tr-emblem" aria-hidden="true">${l.glyph}</span><span class="ibi-tr-text"><b>${l.name}</b><small>${l.text}</small></span><span class="ibi-tr-bars" aria-label="${i+1} из 5">${Array.from({length:5},(_,j)=>`<i class="${j<=i?'on':''}" style="--bar:${9+j*3}px"></i>`).join('')}</span><span class="ibi-tr-chevron" aria-hidden="true">›</span>`;
+   btn.onclick=()=>{ibiTrainingLevel=i+1;startGame('bot');};list.append(btn);
+ }
+ const select=variant=>{ibiTrainingVariant=variant;$('ibi-tr-normal').setAttribute('aria-pressed',String(variant==='normal'));$('ibi-tr-giveaway').setAttribute('aria-pressed',String(variant==='giveaway'));$('ibi-tr-rule').textContent=variant==='giveaway'?'Побеждает тот, кто первым отдаст все шашки или останется без ходов. Взятие обязательно.':'Классическая игра: забери все шашки или заблокируй ходы соперника.';};
+ $('ibi-tr-normal').onclick=()=>select('normal');$('ibi-tr-giveaway').onclick=()=>select('giveaway');select(ibiTrainingVariant);
+}
+
+</script>
 <script>
 const tg=window.Telegram?.WebApp;
 tg?.ready();
@@ -441,6 +594,7 @@ ended=false;chain=false;blocked=new Set();
 board=Array.from({length:8},(_,r)=>
 Array.from({length:8},(_,c)=>
 (r+c)%2===1?(r<3?-1:r>4?1:0):0));
+if(m==='bot')ibiInitialPractice();
 show('game');render();
 }
 
@@ -525,6 +679,7 @@ render();
 
 function apply(m){
 let [r,c]=m.from,p=board[r][c];
+const trainingProgress=!!m.hit||Math.abs(p)===1;
 board[r][c]=0;
 if(m.hit){
 blocked.add(key(...m.hit));
@@ -538,24 +693,17 @@ targets=legal();render();scheduleBot();return;
 }
 chain=false;selected=null;targets=[];
 blocked.clear();turn*=-1;
-if(!legal().length){finish(-turn);return}
+if(!legal().length){if(mode==='bot')ibiPracticeEnd=ibiTrainingVariant==='giveaway'?(turn===1?'У тебя не осталось ходов':'У ИИ не осталось ходов'):(turn===1?'У тебя не осталось ходов':'У ИИ не осталось ходов');finish(mode==='bot'&&ibiTrainingVariant==='giveaway'?turn:-turn);return}
+if(mode==='bot'&&ibiTrainingDraw(trainingProgress)){finish(0);return}
 render();scheduleBot();
 }
 
-function scheduleBot(){
-if(mode!=='bot'||turn!==-1||ended)return;
-let v=version;
-setTimeout(()=>{
-if(v!==version||ended||turn!==-1)return;
-let a=legal();
-if(a.length)apply(a[Math.floor(Math.random()*a.length)]);
-},500);
-}
+function scheduleBot(){ibiRunBot();}
 
 function finish(winner){
 ended=true;render();
 document.getElementById('status').textContent=
-winner===1?'🏆 Белые победили!':'🏆 Чёрные победили!';
+winner===0?'Ничья':winner===1?'🏆 Белые победили!':'🏆 Чёрные победили!';
 
 refresh();
 }
@@ -931,7 +1079,7 @@ const overlay=document.createElement('div');overlay.className='v3result';overlay
 function sparks(x,y,n=12){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='v3spark';e.style.cssText=`left:${x}px;top:${y}px;width:7px;height:7px;background:${['#ffd45d','#c28aff','#fff'][i%3]}`;document.body.append(e);const a=i/n*Math.PI*2,r=35+Math.random()*100;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px) rotate(200deg)`,opacity:0}],{duration:650}).onfinish=()=>e.remove()}}
 function result(win,draw=false){sound(draw?'draw':win?'win':'lose');overlay.querySelector('.v3trophy').textContent=draw?'🤝':win?'🏆':'♟';overlay.querySelector('h1').textContent=draw?'Ничья':win?'ПОБЕДА!':'ПОРАЖЕНИЕ';overlay.querySelector('p').textContent=draw?'Равная партия':win?'Отличная партия!':'Следующая партия — новый шанс';overlay.hidden=false;if(win&&!draw)sparks(innerWidth/2,innerHeight/2,36)}
 const baseRender=render;render=function(){const el=$('board');const oldCells=[...el.children];const prev=last;const fresh=lastVersion!==version;const next=board.flat();let removed=[],added=[];if(!fresh&&prev&&prev.length===64&&next.length===64){for(let i=0;i<64;i++){if(prev[i]&&!next[i])removed.push(i);if(!prev[i]&&next[i])added.push(i)}}const rects=oldCells.map(c=>c.getBoundingClientRect());const ghosts=removed.map(i=>oldCells[i]?.querySelector('.piece')?.cloneNode(true));baseRender();if(added.length===1&&removed.length){const dest=added[0],src=removed.find(i=>Math.sign(prev[i])===Math.sign(next[dest]));const piece=el.children[dest]?.querySelector('.piece');if(src!==undefined&&piece&&rects[src]){const r=el.children[dest].getBoundingClientRect(),a=rects[src];piece.animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'translate(0,0)'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});const hits=removed.filter(i=>i!==src);hits.forEach(i=>{const g=ghosts[removed.indexOf(i)],b=rects[i];if(!g||!b)return;g.style.cssText+=`;position:fixed;left:${b.x+b.width*.11}px;top:${b.y+b.height*.11}px;width:${b.width*.78}px;height:${b.height*.78}px;z-index:999;pointer-events:none`;document.body.append(g);g.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.1) rotate(50deg)'}],{duration:280}).onfinish=()=>g.remove();sparks(b.x+b.width/2,b.y+b.height/2)});const crown=Math.abs(next[dest])>Math.abs(prev[src]);sound(crown?'king':hits.length?'hit':'move');if(crown)sparks(r.x+r.width/2,r.y+r.height/2);buzz()}}if(mode==='online'&&fresh)sound('found');if(mode==='online'&&ended&&!lastEnd&&onlineGame){result(onlineGame.winner===onlineUser?.id,!onlineGame.winner)}last=next.slice();lastVersion=version;lastEnd=ended;};
-const baseFinish=finish;finish=function(winner){baseFinish(winner);result(mode==='local'||winner===1)};
+const baseFinish=finish;finish=function(winner){baseFinish(winner);result(mode==='local'||winner===1,winner===0)};
 const inv=$('duelOverlay');if(inv)new MutationObserver(()=>{if(!inv.hidden&&!$('duelAccept').hidden)sound('invite')}).observe(inv,{attributes:true,attributeFilter:['hidden']});setInterval(()=>{$('searchButton')?.classList.toggle('searching',searching)},250);
 })();
 </script><style>
@@ -1232,6 +1380,7 @@ body.ibi8-playing #game{animation:none}
       <button class="ibi8-secondary" id="ibi8-share-win" hidden>↗ Поделиться победой</button>
       <button id="ibi8-rematch">⟳ Реванш</button>
       <button class="ibi8-secondary" id="ibi8-next">Сыграть ещё</button>
+      <button class="ibi8-secondary" id="ibi-tr-change" hidden>Изменить сложность</button>
       <div class="ibi8-result-bottom"><button class="ibi8-secondary" id="ibi8-view">Доска</button><button class="ibi8-secondary" id="ibi8-home">Главная</button></div>
     </div>`;
   const chat=document.createElement('div');
@@ -1298,6 +1447,7 @@ body.ibi8-playing #game{animation:none}
   }
   function paintPlayers(){
     if(isOnline()&&ctx){
+      $('ibi8-opp-avatar').classList.remove('ibi-tr-bot-avatar');
       const g=onlineGame,c=ctx,opp=g.player1===c.uid?g.player2:g.player1;
       paintProfile('self',c.profiles[c.uid],profileName(user));
       paintProfile('opp',c.profiles[opp],'Соперник');
@@ -1305,10 +1455,11 @@ body.ibi8-playing #game{animation:none}
       $('ibi8-self').classList.toggle('ibi8-turn',!ended&&turn===mySide);
     }else{
       const self={username:mode==='local'||mode==='spectate'?'Белые':profileName(user),avatar:mode==='bot'?user?.photo_url:''};
-      const opp={username:mode==='bot'?'Компьютер':'Чёрные'};
+      const opp={username:mode==='bot'?'ИИ-тренер':'Чёрные'};
       paintProfile('self',self,'Белые');paintProfile('opp',opp,'Чёрные');
       $('ibi8-self-rating').textContent=mode==='bot'?'Тренировка':'Белая сторона';
-      $('ibi8-opp-rating').textContent=mode==='bot'?'ИИ · тренировка':'Чёрная сторона';
+      $('ibi8-opp-rating').textContent=mode==='bot'?ibiTrainingLevels[ibiTrainingLevel-1].name+' · '+(ibiTrainingVariant==='giveaway'?'Поддавки':'Шашки'):'Чёрная сторона';
+      $('ibi8-opp-avatar').classList.toggle('ibi-tr-bot-avatar',mode==='bot');
       $('ibi8-opponent').classList.toggle('ibi8-turn',!ended&&turn===-1);
       $('ibi8-self').classList.toggle('ibi8-turn',!ended&&turn===1);
     }
@@ -1335,7 +1486,7 @@ body.ibi8-playing #game{animation:none}
     $('ibi8-draw').textContent=ctx?.state?.draw_by===ctx?.uid?'Ничья?':'🤝 Ничья';
     $('ibi8-draw-prompt').hidden=!supported||ended||!ctx?.state?.draw_by||ctx.state.draw_by===ctx.uid;
     $('ibi8-result-reopen').hidden=!ended||mode==='spectate';
-    $('ibi8-mode').textContent=remote?'ОНЛАЙН':mode==='spectate'?'НАБЛЮДЕНИЕ':mode==='local'?'ВДВОЁМ':'ТРЕНИРОВКА';
+    $('ibi8-mode').textContent=remote?'ОНЛАЙН':mode==='spectate'?'НАБЛЮДЕНИЕ':mode==='local'?'ВДВОЁМ':ibiTrainingVariant==='giveaway'?'ПОДДАВКИ':'ТРЕНИРОВКА';
     $('ibi8-sound').textContent=localStorage.getItem('ibi-sound')==='off'?'🔇':'🔊';
     $('ibi8-sound').setAttribute('aria-label',localStorage.getItem('ibi-sound')==='off'?'Включить звук':'Выключить звук');
   }
@@ -1359,6 +1510,8 @@ body.ibi8-playing #game{animation:none}
   };
   const gameShow=show;
   show=function(id){
+    if(id!=='game')ibiCancelBot();
+    document.body.classList.toggle('ibi-tr-screen',id==='training');
     if(id!=='game'){overlay.hidden=true;chat.hidden=true;chatVisible=false;ctx=null;lastOutcome=null;localWinner=null;}
     gameShow(id);
     document.body.classList.toggle('ibi8-playing',id==='game');
@@ -1381,7 +1534,7 @@ body.ibi8-playing #game{animation:none}
       kind=!onlineGame.winner?'draw':onlineGame.winner===onlineUser.id?'win':'loss';
       subtitle=s?.reason==='timeout'?(kind==='win'?'У соперника закончилось время':'Ваше время закончилось'):s?.reason==='resign'?(kind==='win'?'Соперник сдался':'Вы сдались'):s?.reason==='draw'?'Игроки согласились на ничью':kind==='draw'?'Ничья':kind==='win'?'У соперника не осталось ходов':'У вас не осталось ходов';
     }else if(mode==='local'){kind='win';subtitle=localWinner===-1?'Чёрные выиграли':'Белые выиграли';}
-    else {kind=localWinner===1?'win':'loss';subtitle='Тренировочная партия';}
+    else {kind=localWinner===0?'draw':localWinner===1?'win':'loss';subtitle=ibiPracticeEnd||'Тренировка · '+ibiTrainingLevels[ibiTrainingLevel-1].name;}
     panel.dataset.outcome=kind;
     const validXP=remote&&done&&c?.backend===true&&s&&!s.historical&&Number.isFinite(s.xp_total)&&Number.isFinite(s.xp)&&s.xp>0;
     const newLevel=validXP?1+Math.floor(s.xp_total/250):0;
@@ -1396,6 +1549,7 @@ body.ibi8-playing #game{animation:none}
     panel.querySelector('p').textContent=subtitle;
     panel.querySelector('.v3trophy').textContent=kind==='win'?'🏆':kind==='loss'?'♟':'🤝';
     $('ibi8-stats').hidden=!remote;
+    $('ibi-tr-change').hidden=mode!=='bot';
     const d=s?.rating_change;
     $('ibi8-delta').textContent=Number.isFinite(d)?(d>0?'+':'')+d:'—';
     $('ibi8-delta-box').dataset.delta=d>0?'positive':d<0?'negative':'none';
@@ -1480,9 +1634,9 @@ body.ibi8-playing #game{animation:none}
   }
   setInterval(tick,250);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden&&ctx){ctx.nextPoll=0;tick();}});
-  $('ibi8-back').onclick=async()=>{if(active()&&!await ask('Выйти из партии? Таймер продолжит идти. Вернуться можно через «Найти игру».'))return;show('home');};
+  $('ibi8-back').onclick=async()=>{if(mode==='bot'){ibiCancelBot();show('training');return;}if(active()&&!await ask('Выйти из партии? Таймер продолжит идти. Вернуться можно через «Найти игру».'))return;show('home');};
   $('ibi8-sound').onclick=()=>{$('v3sound')?.click();controls();};
-  $('ibi8-new').onclick=()=>startGame(mode==='local'?'local':'bot');
+  $('ibi8-new').onclick=()=>{if(mode==='bot'){ibiCancelBot();show('training');}else startGame('local');};
   $('ibi8-result-reopen').onclick=openResult;
   $('ibi8-resign').onclick=async()=>{if(active()&&await ask('Сдаться? Это будет поражение.'))await request('resign');};
   $('ibi8-draw').onclick=()=>request('draw');
@@ -1499,6 +1653,7 @@ body.ibi8-playing #game{animation:none}
     else if(navigator.share){await navigator.share({title:'IBI CHECKERS',text:message,url});}
     else info('Поделись ссылкой: '+url);}catch(e){if(e?.name!=='AbortError')info('Не удалось поделиться');}
   };
+  $('ibi-tr-change').onclick=()=>{ibiCancelBot();show('training');};
   $('ibi8-rematch').onclick=()=>request('rematch');
   $('ibi8-stars').onclick=e=>{const stars=e.target.closest('[data-stars]')?.dataset.stars;if(stars)request('feedback',stars);};
   function openChat(){if(ctx?.backend!==true)return;chatVisible=true;chat.hidden=false;paintChat();}
@@ -1511,5 +1666,6 @@ body.ibi8-playing #game{animation:none}
   new MutationObserver(()=>{if(!overlay.hidden)paintResult();}).observe(overlay,{attributes:true,attributeFilter:['hidden']});
 })();
 </script>
+<script>ibiSetupTraining();</script>
 </body>
 </html>
