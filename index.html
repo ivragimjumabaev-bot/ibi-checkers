@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IBI CHECKERS · 9.4.2</title>
+<title>IBI CHECKERS · 9.5</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 
@@ -1910,7 +1910,8 @@ const colors=['#a5b5d0','#5edcff','#eac34b','#ff553d','#a778ff','#ff9c38','#65e8
 const rarity=['Обычный','Редкий','Эпический','Легендарный','Мифический','Божественный'];const rc=['#aeb9c8','#55baff','#b48aff','#ffca55','#ff647c','#79f8ef'];
 const extra=[["Pokémon", "Пикачу", "25"], ["Pokémon", "Чаризард", "6"], ["Pokémon", "Бульбазавр", "1"], ["Pokémon", "Сквиртл", "7"], ["Pokémon", "Иви", "133"], ["Pokémon", "Мьюту", "150"], ["Pokémon", "Генгар", "94"], ["Pokémon", "Лукарио", "448"], ["Pokémon", "Грениндзя", "658"], ["Pokémon", "Райчу", "26"], ["Pokémon", "Драгонайт", "149"], ["Pokémon", "Снорлакс", "143"], ["Pokémon", "Джигглипафф", "39"], ["Pokémon", "Мяут", "52"], ["Pokémon", "Псайдак", "54"], ["Pokémon", "Арканайн", "59"], ["Pokémon", "Гьярадос", "130"], ["Pokémon", "Лапрас", "131"], ["Pokémon", "Мью", "151"], ["Pokémon", "Тоге́пи", "175"], ["Pokémon", "Амбреон", "197"], ["Pokémon", "Эспеон", "196"], ["Pokémon", "Рейкваза", "384"], ["Pokémon", "Гарчомп", "445"], ["Pokémon", "Зороарк", "571"], ["Bakugan", "Dragonoid", ""], ["Bakugan", "Hydranoid", ""], ["Bakugan", "Preyas", ""], ["Bakugan", "Tigrerra", ""], ["Bakugan", "Gorem", ""], ["Bakugan", "Skyress", ""], ["Bakugan", "Leonidas", ""], ["Bakugan", "Helios", ""], ["Bakugan", "Ingram", ""], ["Bakugan", "Elfin", ""], ["Bakugan", "Nemesis", ""], ["Bakugan", "Viper Helios", ""], ["Bakugan", "Alpha Hydranoid", ""], ["Bakugan", "Drago Ultra", ""], ["Bakugan", "Phantom Dharak", ""], ["Bakugan", "Linehalt", ""], ["Bakugan", "Hawktor", ""], ["Bakugan", "Akwimos", ""], ["Bakugan", "Coredem", ""], ["Bakugan", "Aranaut", ""], ["Футбол", "Real Madrid", "86"], ["Футбол", "Barcelona", "83"], ["Футбол", "PSG", "160"], ["Футбол", "Manchester City", "382"], ["Футбол", "Manchester United", "360"], ["Футбол", "Liverpool", "364"], ["Футбол", "Arsenal", "359"], ["Футбол", "Chelsea", "363"], ["Футбол", "Tottenham", "367"], ["Футбол", "Bayern", "132"], ["Футбол", "Dortmund", "124"], ["Футбол", "Juventus", "111"], ["Футбол", "Milan", "103"], ["Футбол", "Inter", "110"], ["Футбол", "Napoli", "114"], ["Футбол", "Roma", "104"], ["Футбол", "Atletico", "106"], ["Футбол", "Sevilla", "243"], ["Футбол", "Valencia", "94"], ["Футбол", "Ajax", "139"], ["Футбол", "Porto", "437"], ["Футбол", "Benfica", "1929"], ["Футбол", "Sporting", "2250"], ["Футбол", "Celtic", "256"], ["Футбол", "Rangers", "257"], ["Футбол", "Newcastle", "361"], ["Футбол", "Aston Villa", "362"], ["Футбол", "Leverkusen", "131"], ["Футбол", "Marseille", "176"], ["Футбол", "Lyon", "167"], ["Автомобили", "BMW", ""], ["Автомобили", "Mercedes-Benz", ""], ["Автомобили", "Ferrari", ""], ["Автомобили", "Lamborghini", ""], ["Автомобили", "Porsche", ""], ["Автомобили", "Audi", ""], ["Автомобили", "Toyota", ""], ["Автомобили", "Honda", ""], ["Автомобили", "Nissan", ""], ["Автомобили", "Mazda", ""], ["Автомобили", "Subaru", ""], ["Автомобили", "Mitsubishi", ""], ["Автомобили", "Hyundai", ""], ["Автомобили", "Kia", ""], ["Автомобили", "Ford", ""], ["Автомобили", "Chevrolet", ""], ["Автомобили", "Dodge", ""], ["Автомобили", "Jeep", ""], ["Автомобили", "Tesla", ""], ["Автомобили", "Volvo", ""], ["Автомобили", "Volkswagen", ""], ["Автомобили", "Bugatti", ""], ["Автомобили", "Bentley", ""], ["Автомобили", "Rolls-Royce", ""], ["Автомобили", "McLaren", ""], ["Автомобили", "Aston Martin", ""], ["Автомобили", "Land Rover", ""], ["Автомобили", "Lexus", ""], ["Автомобили", "Peugeot", ""], ["Автомобили", "Renault", ""], ["Новый год", "Санта", "🎅"], ["Новый год", "Снеговик", "⛄"], ["Новый год", "Подарок", "🎁"], ["Новый год", "Ёлка", "🎄"], ["Новый год", "Олень", "🦌"], ["Новый год", "Снежинка", "❄️"], ["Новый год", "Колокольчик", "🔔"], ["Новый год", "Звезда", "🌟"], ["Новый год", "Леденец", "🍭"], ["Новый год", "Печенье", "🍪"], ["Новый год", "Свеча", "🕯️"], ["Новый год", "Рукавица", "🧤"], ["Новый год", "Шар", "🔴"], ["Новый год", "Салют", "🎆"], ["Новый год", "Ледяной кристалл", "💎"], ["Аниме", "Наруто", ""], ["Аниме", "Саске", ""], ["Аниме", "Итачи", ""], ["Аниме", "Какаши", ""], ["Аниме", "Гоку", ""], ["Аниме", "Вегета", ""], ["Аниме", "Луффи", ""], ["Аниме", "Зоро", ""], ["Аниме", "Санджи", ""], ["Аниме", "Танджиро", ""], ["Аниме", "Незуко", ""], ["Аниме", "Годжо", ""], ["Аниме", "Сукуна", ""], ["Аниме", "Эрен", ""], ["Аниме", "Леви", ""], ["IBI", "IBI Phantom", ""], ["IBI", "IBI Gold", ""], ["IBI", "IBI Neon", ""], ["IBI", "IBI Royal", ""], ["IBI", "IBI Galaxy", ""]];
 const categories=['Beyblade','Pokémon','Bakugan','Футбол','Автомобили','Новый год','Аниме','IBI'];
-const catalog=Array.from({length:150},(_,i)=>{const row=extra[i-10];return {name:row?row[1]:names[i],group:row?row[0]:'Beyblade',asset:row?row[2]:'',r:i<10?2:i<45?1:i<90?2:i<125?3:i<145?4:5,color:`hsl(${i*137.508%360} 80% 60%)`,goal:1+i*5,metric:'wins'}});
+const catalog=Array.from({length:150},(_,i)=>{const row=extra[i-10];return {name:row?row[1]:names[i],group:row?row[0]:'Beyblade',asset:row?row[2]:'',r:i>=115&&i<=119?0:i>=120&&i<=124?1:i>=125&&i<=129?2:i===145?3:i===146?5:i>=147?4:i<10?2:i<45?1:i<90?2:i<125?3:i<145?4:5,color:`hsl(${i*137.508%360} 80% 60%)`,goal:1+i*5,metric:'wins'}});
+window.ibi95SkinNames=Object.fromEntries(catalog.map((x,i)=>[i+5,x.name]));
 const labels={wins:'Победы онлайн',captures:'Взятия против бота',games:'Завершённые тренировки',kings:'Дамки против бота'};
 data.bladeStats={wins:0,captures:0,games:0,kings:0,...data.bladeStats};data.bladeLevels=data.bladeLevels||{};
 for(const s of catalog)skins.push([s.name,0,'#c9cce0','#252c48','#e5eaf8','#141827','']);
@@ -2124,13 +2125,13 @@ function draw(){
   const pages=Math.max(1,Math.ceil(matched.length/PAGE_SIZE));
   catalogPage=Math.min(pages-1,Math.max(0,catalogPage));
   const slice=matched.slice(catalogPage*PAGE_SIZE,(catalogPage+1)*PAGE_SIZE);
-  const state=JSON.stringify([filter,query,catalogPage,data.skin,data.equippedLevel,data.wins,data.owned,data.bladeLevels]);
+  const state=JSON.stringify([filter,query,catalogPage,data.skin,data.equippedLevel,data.wins,data.owned,data.bladeLevels,typeof ibi95Catalog!=='undefined'?ibi95Catalog.ready:false]);
   if(previousShopState===state&&shop.children.length)return;previousShopState=state;
   const base=slice.some(({i})=>i===-1)?'<div class="card bladeCard ibi94-catalog-row '+(data.skin===0?'ibi94-equipped':'')+'"><div class="bladeThumb ibi94-classic-thumb"><span class="ibi941-classic-disc"></span></div><div class="skininfo"><b>Классика</b><small style="display:block">Доступно сразу</small></div><button onclick="buy(0)" '+(data.skin===0?'aria-pressed="true" disabled':'')+'>'+(data.skin===0?'✓ Выбрано':'Выбрать')+'</button></div>':'';
   const items=slice.filter(({i})=>i!==-1).map(({s,i})=>{
     const id=i+5,owned=data.owned.includes(id),equipped=data.skin===id;
     const pct=owned?100:Math.min(100,progress(s)/s.goal*100);
-    return '<div class="card bladeCard ibi94-catalog-row '+(equipped?'ibi94-equipped':'')+'"><div class="bladeThumb" onclick="bladeOpen('+i+')"><div style="background:transparent">'+art(i,true,false,equipped?data.equippedLevel:1)+'</div></div><div class="skininfo"><b>'+s.name+'</b><small style="display:block;color:'+rc[s.r]+'">'+rarity[s.r]+'</small><small>'+(equipped?'Выбрано · ур. '+(data.equippedLevel||1):owned?'Открыто · до ур. '+window.bladeLevel(id):'🔒 '+Math.min(progress(s),s.goal)+'/'+s.goal+' побед')+'</small><div class="bladeBar"><i style="width:'+pct+'%"></i></div></div><button onclick="bladeOpen('+i+')" '+(equipped?'aria-pressed="true"':'')+'>'+(equipped?'✓ Выбрано':owned?'Выбрать':'Смотреть')+'</button></div>';
+    return '<div class="card bladeCard ibi94-catalog-row '+(equipped?'ibi94-equipped':'')+'"><div class="bladeThumb" onclick="bladeOpen('+i+')"><div style="background:transparent">'+art(i,true,false,equipped?data.equippedLevel:1)+'</div></div><div class="skininfo"><b>'+s.name+'</b><small style="display:block;color:'+rc[s.r]+'">'+rarity[s.r]+'</small><small>'+(equipped?'Выбрано · ур. '+(data.equippedLevel||1):owned?'Открыто · до ур. '+window.bladeLevel(id):'🔒 '+Math.min(progress(s),s.goal)+'/'+s.goal+' побед')+'</small><div class="bladeBar"><i style="width:'+pct+'%"></i></div></div><button onclick="bladeOpen('+i+')" '+(equipped?'aria-pressed="true"':'')+'>'+(equipped?'✓ Выбрано':owned?'Выбрать':typeof ibi95CanBuy==='function'&&ibi95CanBuy(id,1)?ibi95Price(id,1)+' ⭐':'Смотреть')+'</button></div>';
   }).join('');
   shop.innerHTML=base+items||'<p class="ibi94-empty">Скины не найдены</p>';
   pagination.hidden=pages<=1;
@@ -2160,7 +2161,7 @@ window.ibi942ToggleMotion=()=>{ibi942FxOn=!ibi942FxOn;try{localStorage.setItem('
 document.addEventListener('visibilitychange',ibi942ApplyMotion);
 ibi942ApplyMotion();
 const dialog=document.createElement('section');dialog.id='bladeDialog';dialog.hidden=true;document.body.append(dialog);
-window.bladeOpen=i=>{chosen=i;level=data.skin===i+5?data.equippedLevel||1:Math.max(1,window.bladeLevel(i+5));shopError='';catalogScroll=window.scrollY;previewOpen=true;dialog.hidden=false;draw();preview()};
+window.bladeOpen=i=>{if(typeof ibi95CatalogLoad==='function'&&!ibi95Catalog.ready)ibi95CatalogLoad();chosen=i;level=data.skin===i+5?data.equippedLevel||1:Math.max(1,window.bladeLevel(i+5));shopError='';catalogScroll=window.scrollY;previewOpen=true;dialog.hidden=false;draw();preview()};
 window.bladeClose=()=>{dialog.hidden=true;dialog.replaceChildren();previewOpen=false;draw();window.scrollTo(0,catalogScroll)};
 window.bladePreviewLevel=l=>{if(!claiming){level=l;preview()}};
 window.bladeClaim=async()=>{
@@ -2170,15 +2171,17 @@ window.bladeClaim=async()=>{
   try{await ibi94EquipSkin(id,selectedLevel)}catch(e){shopError=e.message||'Не удалось сохранить скин'}
   finally{claiming=false;draw();if(!dialog.hidden)preview()}
 };
+window.ibi95BuyPreview=async()=>{if(claiming)return;const id=chosen+5,lv=level;claiming=true;try{await ibi95Purchase(id,lv,msg=>{shopError=msg;if(!dialog.hidden)preview()},()=>{draw();if(!dialog.hidden)preview()})}finally{claiming=false;draw();if(!dialog.hidden)preview()}};
+document.addEventListener('ibi95-catalog',()=>{previousShopState='';draw();if(!dialog.hidden&&!claiming)preview()});
 function preview(){
   const s=catalog[chosen],id=chosen+5,has=data.owned.includes(id),max=has?window.bladeLevel(id):0,owned=has&&max>=level,equipped=data.skin===id&&data.equippedLevel===level;
   const pieces=[false,true].map(white=>[false,true].map(king=>art(chosen,white,king,level)));
-  dialog.innerHTML=`<button class="ibi94-back" onclick="bladeClose()">‹ Коллекция</button><div class="ibi94-skin-title"><div><small style="color:${rc[s.r]}">${rarity[s.r]}</small><h1>${s.name}</h1></div>${equipped?'<span class="ibi94-selected-label">✓ Выбрано</span>':''}</div><div class="ibi94-preview-caption"><span>⚪ Белые</span><span>⚫ Чёрные</span></div><div class="ibi942-effect-info"><span>${ibiFxCaption(chosen,level)}</span><button id="ibi942-motion-toggle" onclick="ibi942ToggleMotion()" aria-pressed="${ibi942FxOn}">Анимация: ${ibi942FxOn?'вкл':'выкл'}</button></div><div class="bladePreview">${Array.from({length:64},(_,j)=>{let r=j>>3,c=j%8,d=(r+c)%2;return '<div style="background:'+(d?'#252c48':'#c9cce0')+'">'+(d&&(r<3||r>4)?'<span class="ibi94-demo-piece '+(r>4?'ibi94-white':'ibi94-black')+([1,7,17,23,40,46,56,62].includes(j)?' ibi942-animated':'')+'">'+pieces[r>4?1:0][j===7||j===56?1:0]+'</span>':'')+'</div>'}).join('')}</div><h3>Уровень оформления</h3><div class="bladeLevels ibi94-levels">${[1,2,3].map(l=>`<button class="${l===level?'chosen':''}" aria-pressed="${l===level}" onclick="bladePreviewLevel(${l})">${l<=max?'✓':'🔒'} Ур. ${l}<small>${l<=max?'Открыт':'Закрыт'}</small></button>`).join('')}</div><div class="ibi94-unlock"><b>${has?'Скин открыт':'Откроется за '+s.goal+' побед онлайн'}</b><span>${has?'Уровни: '+max+'/3':Math.min(progress(s),s.goal)+' / '+s.goal}</span><div class="bladeBar"><i style="width:${has?max/3*100:Math.min(100,progress(s)/s.goal*100)}%"></i></div></div><p class="ibi94-help">Оформление применяется только к вашим шашкам. Цвет обводки показывает сторону.</p><p role="status">${String(shopError||ibi94SkinError).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p><button class="wide ibi94-claim" ${!owned||equipped||claiming?'disabled':''} onclick="bladeClaim()">${claiming?'Сохраняем…':equipped?'✓ Выбрано':owned?'Выбрать скин':has?'Уровень закрыт':'Скин заблокирован'}</button>`;
+  dialog.innerHTML=`<button class="ibi94-back" onclick="bladeClose()">‹ Коллекция</button><div class="ibi94-skin-title"><div><small style="color:${rc[s.r]}">${rarity[s.r]}</small><h1>${s.name}</h1></div>${equipped?'<span class="ibi94-selected-label">✓ Выбрано</span>':''}</div><div class="ibi94-preview-caption"><span>⚪ Белые</span><span>⚫ Чёрные</span></div><div class="ibi942-effect-info"><span>${ibiFxCaption(chosen,level)}</span><button id="ibi942-motion-toggle" onclick="ibi942ToggleMotion()" aria-pressed="${ibi942FxOn}">Анимация: ${ibi942FxOn?'вкл':'выкл'}</button></div><div class="bladePreview">${Array.from({length:64},(_,j)=>{let r=j>>3,c=j%8,d=(r+c)%2;return '<div style="background:'+(d?'#252c48':'#c9cce0')+'">'+(d&&(r<3||r>4)?'<span class="ibi94-demo-piece '+(r>4?'ibi94-white':'ibi94-black')+([1,7,17,23,40,46,56,62].includes(j)?' ibi942-animated':'')+'">'+pieces[r>4?1:0][j===7||j===56?1:0]+'</span>':'')+'</div>'}).join('')}</div><h3>Уровень оформления</h3><div class="bladeLevels ibi94-levels">${[1,2,3].map(l=>`<button class="${l===level?'chosen':''}" aria-pressed="${l===level}" onclick="bladePreviewLevel(${l})">${l<=max?'✓':'🔒'} Ур. ${l}<small>${l<=max?'Открыт':'Закрыт'}</small></button>`).join('')}</div><div class="ibi94-unlock"><b>${has?'Скин открыт':'Откроется за '+s.goal+' побед онлайн'}</b><span>${has?'Уровни: '+max+'/3':Math.min(progress(s),s.goal)+' / '+s.goal}</span><div class="bladeBar"><i style="width:${has?max/3*100:Math.min(100,progress(s)/s.goal*100)}%"></i></div></div><p class="ibi94-help">Оформление применяется только к вашим шашкам. Цвет обводки показывает сторону.</p><p role="status">${String(shopError||ibi94SkinError).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p><button class="wide ibi94-claim" ${!owned&&typeof ibi95CanBuy==='function'&&ibi95CanBuy(id,level)?'hidden':''} ${!owned||equipped||claiming?'disabled':''} onclick="bladeClaim()">${claiming?'Сохраняем…':equipped?'✓ Выбрано':owned?'Выбрать скин':has?'Уровень закрыт':'Скин заблокирован'}</button>${!owned&&typeof ibi95CanBuy==='function'&&ibi95CanBuy(id,level)?'<button class="wide ibi95-buy" onclick="ibi95BuyPreview()" '+(claiming?'disabled':'')+'>Купить · '+ibi95Price(id,level)+' ⭐</button><p class="ibi95-price-caption">Telegram Stars · включает предыдущие уровни</p>':''}`;
 }
 refresh();
 
 })();</script><script>
-(()=>{const panel=document.createElement('div');panel.className='card';panel.innerHTML='<h2>Ежедневные миссии</h2><p id="missionStatus">Подключение…</p><div id="missionRows"></div>';document.querySelector('.ibiQuick').after(panel);const tasks=[['play_3','Сыграть 3 партии',3,50],['win_3','Победить 3 раза',3,100],['win_5','Победить 5 раз',5,200]];let busy=false;async function sync(){if(busy)return;busy=true;try{await connectOnline();const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bishkek',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>date.find(x=>x.type===t).value;const day=part('year')+'-'+part('month')+'-'+part('day');const [p,k,m]=await Promise.all([ibiDB.from('players').select('rating,wins,losses,coins').eq('id',onlineUser.id).single(),ibiDB.from('player_skins').select('skin_id,level').eq('player_id',onlineUser.id),ibiDB.from('daily_missions').select('mission_id,progress,claimed').eq('player_id',onlineUser.id).eq('mission_date',day)]);for(const r of [p,k,m])if(r.error)throw r.error;Object.assign(data,p.data);profileReady=true;data.owned=[0,...k.data.map(x=>Number(x.skin_id)).filter(x=>Number.isInteger(x)&&x>=5&&x<155)];data.bladeLevels=Object.fromEntries(k.data.map(x=>[x.skin_id,x.level]));refresh();await ibi94SyncOwnSkin();refresh();document.getElementById('missionStatus').textContent='Серверный прогресс · '+day;const rows=document.getElementById('missionRows');rows.replaceChildren();for(const [id,name,target,reward] of tasks){const v=m.data.find(x=>x.mission_id===id);const row=document.createElement('div');row.style.margin='12px 0';const label=document.createElement('p');label.textContent=name+' · '+Math.min(v?.progress||0,target)+'/'+target+' · '+reward+' монет';const b=document.createElement('button');b.textContent=v?.claimed?'Получено':'Получить';b.disabled=!!v?.claimed||(v?.progress||0)<target;b.onclick=async()=>{b.disabled=true;const r=await ibiDB.rpc('ibi_claim_mission',{p_mission_id:id});if(r.error){alert(r.error.message);b.disabled=false;}else await sync()};row.append(label,b);rows.append(row)}}catch(e){document.getElementById('missionStatus').textContent='Ошибка синхронизации: '+e.message}finally{busy=false}}sync();setInterval(sync,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});})();
+(()=>{const panel=document.createElement('div');panel.className='card';panel.innerHTML='<h2>Ежедневные миссии</h2><p id="missionStatus">Подключение…</p><div id="missionRows"></div>';document.querySelector('.ibiQuick').after(panel);const tasks=[['play_3','Сыграть 3 партии',3,50],['win_3','Победить 3 раза',3,100],['win_5','Победить 5 раз',5,200]];let busy=false;async function sync(){if(busy)return;busy=true;try{await connectOnline();const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Asia/Bishkek',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());const part=t=>date.find(x=>x.type===t).value;const day=part('year')+'-'+part('month')+'-'+part('day');const [p,k,m]=await Promise.all([ibiDB.from('players').select('rating,wins,losses,coins').eq('id',onlineUser.id).single(),ibiDB.from('player_skins').select('skin_id,level').eq('player_id',onlineUser.id),ibiDB.from('daily_missions').select('mission_id,progress,claimed').eq('player_id',onlineUser.id).eq('mission_date',day)]);for(const r of [p,k,m])if(r.error)throw r.error;Object.assign(data,p.data);profileReady=true;await ibi95Inventory(k.data||[]);refresh();await ibi94SyncOwnSkin();refresh();document.getElementById('missionStatus').textContent='Серверный прогресс · '+day;const rows=document.getElementById('missionRows');rows.replaceChildren();for(const [id,name,target,reward] of tasks){const v=m.data.find(x=>x.mission_id===id);const row=document.createElement('div');row.style.margin='12px 0';const label=document.createElement('p');label.textContent=name+' · '+Math.min(v?.progress||0,target)+'/'+target+' · '+reward+' монет';const b=document.createElement('button');b.textContent=v?.claimed?'Получено':'Получить';b.disabled=!!v?.claimed||(v?.progress||0)<target;b.onclick=async()=>{b.disabled=true;const r=await ibiDB.rpc('ibi_claim_mission',{p_mission_id:id});if(r.error){alert(r.error.message);b.disabled=false;}else await sync()};row.append(label,b);rows.append(row)}}catch(e){document.getElementById('missionStatus').textContent='Ошибка синхронизации: '+e.message}finally{busy=false}}sync();setInterval(sync,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});})();
 </script>
 
 
@@ -2636,7 +2639,7 @@ quick.prepend(action('⛂','Друзья и игроки','Онлайн, дуэ�
 const head=document.querySelector('.ibiProfileHead');const pbtn=el('button','ibi9-profile-btn','Профиль ›');pbtn.onclick=()=>show('profile');head.append(pbtn);
 const social=document.querySelector('.social');if(social)$('ibi9-social').append(social);
 const missions=$('missionRows')?.closest('.card');if(missions)$('ibi9-missions').append(missions);
-const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.0');buildTag.style.textAlign='center';$('home').append(buildTag);
+const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.5');buildTag.style.textAlign='center';$('home').append(buildTag);
 const topCard=[...$('top').querySelectorAll('.card')].find(a=>a.querySelector('h2')?.textContent==='Мировой рейтинг');if(topCard){topCard.classList.add('ibi9-panel');topCard.innerHTML=`<h2>Мировой рейтинг</h2><p class="ibi9-muted" id="ibi9-top-status">Загрузка…</p><div id="ibi9-top-list"></div>`;$('leagueLadder').before(topCard);}
 $('wallet').innerHTML=`<h1>Баланс</h1><div class="ibi9-panel ibi9-wallet"><small>ИГРОВЫЕ МОНЕТЫ</small><strong><span>✦</span> <span id="ibi9-balance">—</span></strong><button class="ibi9-primary" onclick="show('skins')">Магазин скинов</button></div><div class="ibi9-panel"><h2>Пригласить друзей</h2><p>Поделитесь ссылкой на IBI CHECKERS в Telegram.</p><button class="ibi9-link" onclick="invite()">Поделиться <span>↗</span></button></div><div class="ibi9-panel"><h2>Telegram Stars</h2><p>Пополнение и вывод недоступны — платёжный сервер пока не подключён.</p></div>`;
 function countdown(){const now=new Date(Date.now()+21600000),v=86400000-(now.getUTCHours()*3600000+now.getUTCMinutes()*60000+now.getUTCSeconds()*1000+now.getUTCMilliseconds()),s=Math.floor(v/1000),str=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(a=>String(a).padStart(2,'0')).join(':');$('ibi9-countdown').textContent=str;$('ibi9-home-timer').textContent=str;}countdown();setInterval(countdown,1000);
@@ -2717,7 +2720,7 @@ show=function(id){
 const settings=home.querySelector('.v3settings');
 if(settings)profile.append(settings);
 for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
-const footer=el('p','ibi91-footer','IBI CHECKERS · 9.4.2');home.append(footer);
+const footer=el('p','ibi91-footer','IBI CHECKERS · 9.5');home.append(footer);
 const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
 for(let i=0;i<navButtons.length;i++){
   const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
@@ -2727,5 +2730,123 @@ for(let i=0;i<navButtons.length;i++){
 </script>
 
 
+<style>.ibi95-wallet-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:12px 0 20px}.ibi95-wallet-head h1{margin:0}.ibi95-wallet-chip{font-size:12px;color:#ffda82;padding:8px 10px;border:1px solid #8f673b;border-radius:100px;background:#2c251e}.ibi95-hero{text-align:center;border:1px solid #6b4da5;background:radial-gradient(ellipse at 50% 12%,#59397188,transparent 60%),linear-gradient(145deg,#261d3e,#141423);border-radius:25px;padding:24px 19px;overflow:hidden}.ibi95-hero h2{font-size:24px;margin:12px 0 4px}.ibi95-hero p{margin:5px 0 16px}.ibi95-coin{width:108px;height:108px;border-radius:50%;display:grid;place-items:center;margin:0 auto;background:radial-gradient(circle at 32% 25%,#fff3aa,#f9b941 48%,#a45818 92%);box-shadow:0 0 36px #f8b63344,inset 0 0 0 5px #ffd779,inset 0 0 0 8px #926120;color:#fff1a8;text-shadow:0 3px 2px #98601d;font-size:70px;animation:ibi95Float 3.5s ease-in-out infinite}.ibi95-hero small,.ibi95-panel small{display:block;color:#b6adc7;font-size:12px;margin-top:12px;line-height:1.5}.ibi95-status{font-size:13px;color:#cdb8ff;margin:10px 0}.ibi95-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.ibi95-metrics section,.ibi95-panel{border:1px solid #4d3d68;border-radius:18px;background:#1c192b;padding:15px}.ibi95-metrics small{display:block;color:#aaa3bd;font-size:12px}.ibi95-metrics b{display:block;color:#ffd280;font-size:25px;margin-top:7px}.ibi95-panel{margin:12px 0}.ibi95-panel-title{display:flex;gap:10px;align-items:center;justify-content:space-between}.ibi95-panel-title h2{font-size:18px;margin:0}.ibi95-panel-title button{font-size:12px;padding:8px 10px}.ibi95-history-row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid #ffffff12}.ibi95-history-row small{margin:4px 0 0}.ibi95-history-row strong{color:#ffdc8d;white-space:nowrap}.ibi95-secondary{margin:5px 0;background:#30283f}.ibi95-buy{background:linear-gradient(125deg,#ffda78,#eab151)!important;color:#2c1a08!important;margin-top:10px}.ibi95-price-caption{color:#e8c789;text-align:center;font-size:12px;line-height:1.4}.ibi95-no-sale{font-size:12px;color:#aaa0bd}.ibi95-panel h3{margin:0}.ibi95-panel p{margin:6px 0 12px}@keyframes ibi95Float{50%{transform:translateY(-5px) rotate(-3deg)}}@media(prefers-reduced-motion:reduce){.ibi95-coin{animation:none}}
+</style>
+<script>// Real Telegram Stars checkout. No client-created Stars, no local grant.
+let ibi95Catalog={ready:false,prices:{},support:'',terms:''},ibi95CatalogTask=null,ibi95Busy=false,ibi95Paid=[];
+let ibi95WalletMessage='',ibi95HistoryTask=null;
+const ibi95El=id=>document.getElementById(id);
+const ibi95Text=(id,s)=>{const n=ibi95El(id);if(n)n.textContent=s};
+async function ibi95Api(action,args={}){
+ if(!user||!tg?.initData)throw Error('Откройте игру в Telegram');
+ let {data:{session}}=await ibiDB.auth.getSession();
+ if(!session||session.user?.app_metadata?.ibi_telegram_id!==telegramId){await connectOnline();session=(await ibiDB.auth.getSession()).data.session;}
+ if(!session||session.user?.app_metadata?.ibi_telegram_id!==telegramId||session.user.is_anonymous)throw Error('Не удалось подтвердить аккаунт Telegram');
+ const r=await fetch('https://bdxxxezgsnntqnbzkoxu.supabase.co/functions/v1/ibi-stars',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_99S2WgzV5bQWuA4-9gWzTQ_K7v3f8th'},body:JSON.stringify({action,...args}),signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(22000):undefined});
+ const j=await r.json().catch(()=>({}));
+ if(!r.ok)throw Error(j.error||'Магазин ещё не подключён');
+ return j;
+}
+async function ibi95CatalogLoad(){
+ if(ibi95CatalogTask)return ibi95CatalogTask;
+ ibi95CatalogTask=(async()=>{
+  try{
+   const j=await ibi95Api('catalog');
+   ibi95Catalog={ready:j.ready===true,prices:Object.fromEntries((j.prices||[]).map(x=>[x.skin_id,x.base_price])),terms:j.terms||'',support:j.support||''};
+   ibi95Text('ibi95-status',j.ready?'Оплата через Telegram подключена':'Магазин пока закрыт. Скины за победы доступны.');
+   ibi95Text('ibi95-support',j.support?'Поддержка: @'+j.support:'Поддержка ещё не настроена');
+  }catch(e){ibi95Catalog.ready=false;ibi95Text('ibi95-status',e.message);}
+  document.dispatchEvent(new Event('ibi95-catalog')); 
+ })().finally(()=>{ibi95CatalogTask=null});
+ return ibi95CatalogTask;
+}
+function ibi95Price(id,lv){const price=Number(ibi95Catalog.prices[id]);return Number.isInteger(price)&&price>0?price*lv:0;}
+function ibi95CanBuy(id,lv){return ibi95Catalog.ready&&ibi95Price(id,lv)>0}
+async function ibi95Inventory(freeRows){
+ const r=await ibiDB.rpc('ibi_star_inventory');
+ if(!r.error&&Array.isArray(r.data))ibi95Paid=r.data;
+ // Keep the last verified entitlement on transient failures; equip still checks server.
+ const levels={};
+ for(const row of [...freeRows,...ibi95Paid]){
+  const id=Number(row.skin_id),lv=Number(row.level);
+  if(Number.isInteger(id)&&id>=5&&id<=154&&Number.isInteger(lv)&&lv>=1&&lv<=3)levels[id]=Math.max(levels[id]||0,lv);
+ }
+ data.owned=[0,...Object.keys(levels).map(Number)];data.bladeLevels=levels;
+}
+async function ibi95Sync(){
+ if(!onlineUser)return;
+ const r=await ibiDB.from('player_skins').select('skin_id,level').eq('player_id',onlineUser.id);
+ if(r.error)throw Error('Синхронизация скинов недоступна');
+ await ibi95Inventory(r.data||[]);
+ refresh();if(data.skin&&(!data.owned.includes(data.skin)||(data.bladeLevels[data.skin]||0)<data.equippedLevel))await ibi94SyncOwnSkin();
+}
+async function ibi95History(){
+ if(ibi95HistoryTask)return ibi95HistoryTask;
+ ibi95HistoryTask=(async()=>{
+  const node=ibi95El('ibi95-purchases');if(!node)return;
+  try{
+   if(!onlineUser)await connectOnline();
+   const r=await ibiDB.rpc('ibi_star_history');if(r.error)throw Error('История появится после установки SQL 9.5');
+   const rows=Array.isArray(r.data)?r.data:[];
+   const paid=rows.filter(x=>x.state==='paid');
+   ibi95Text('ibi95-spent',paid.reduce((sum,x)=>sum+Number(x.amount),0)+' ⭐');
+   ibi95Text('ibi95-owned',String(new Set(paid.map(x=>x.skin_id)).size));
+   node.replaceChildren();
+   if(!rows.length){const p=document.createElement('p');p.textContent='Покупок пока нет';node.append(p)}
+   for(const row of rows){
+     const line=document.createElement('div');line.className='ibi95-history-row';
+     const a=document.createElement('div'),b=document.createElement('b'),sub=document.createElement('small'),price=document.createElement('strong');
+     b.textContent=(window.ibi95SkinNames?.[row.skin_id]||'Скин '+row.skin_id)+' · ур. '+row.level;
+     sub.textContent=({paid:'Получен',refunded:'Возвращён',reserved:'Ожидает подтверждения'})[row.state]||row.state;
+     price.textContent=row.amount+' ⭐';a.append(b,sub);line.append(a,price);node.append(line);
+   }
+  }catch(e){node.textContent=e.message}
+ })().finally(()=>{ibi95HistoryTask=null});
+ return ibi95HistoryTask;
+}
+function ibi95Support(){
+ if(!ibi95Catalog.support){alert('Поддержка пока не настроена');return}
+ tg.openTelegramLink('https://t.me/'+ibi95Catalog.support);
+}
+function ibi95TermsText(){return ibi95Catalog.terms||'Оплата ещё не подключена.'}
+function ibi95ShowTerms(){alert(ibi95TermsText()+(ibi95Catalog.support?' Поддержка продавца: @'+ibi95Catalog.support:''))}
+async function ibi95Purchase(id,lv,feedback,done){
+ if(ibi95Busy)return;
+ if(!ibi95CanBuy(id,lv))return feedback('Магазин ещё не подключён');
+ if(typeof tg?.openInvoice!=='function')return feedback('Обновите Telegram, чтобы оплатить скин');
+ const expected=ibi95Price(id,lv);
+ if(!confirm('Покупка: '+expected+' Telegram Stars. Уровень '+lv+' включает предыдущие уровни.\n\n'+ibi95TermsText()+'\n\nПринимаете условия и продолжить к оплате?'))return;
+ ibi95Busy=true;feedback('Создаём счёт…');
+ try{
+  const j=await ibi95Api('invoice',{skin_id:id,level:lv,accept_terms:true});
+  if(Number(j.amount)!==expected){await ibi95CatalogLoad();throw Error('Цена изменилась. Проверьте новую цену и повторите покупку.')}
+  if(!/^https:\/\/t\.me\//.test(j.url))throw Error('Счёт недоступен');
+  const state=await new Promise((resolve,reject)=>{try{tg.openInvoice(j.url,resolve)}catch(e){reject(e)}});
+  if(state==='cancelled'){feedback('Покупка отменена');return;}
+  if(state==='failed'){feedback('Оплата не прошла');return;}
+  feedback('Проверяем подтверждение платежа…');
+  // Invoice callback is just a hint. Only the database entitlement is trusted.
+  for(let attempt=0;attempt<12;attempt++){
+   try{
+    await ibi95Sync();
+    if(data.owned.includes(id)&&Number(data.bladeLevels[id])>=lv){feedback('✓ Скин доступен!');done();await ibi95History();return;}
+   }catch(e){}
+   await new Promise(r=>setTimeout(r,1500));
+  }
+  feedback('Ожидаем подтверждение Telegram. Не платите повторно. Обновите историю позже.');
+ }catch(e){feedback(e.message||'Оплата недоступна')}
+ finally{ibi95Busy=false;done();}
+}
+const ibi95Wallet=document.getElementById('wallet');
+ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">Telegram Stars</span></header>
+<section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">★</div><h2>IBI Stars Shop</h2><p>Официальная оплата скинов через Telegram</p><div class="ibi95-status" id="ibi95-status" role="status">Проверяем магазин…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><small>Stars списываются из вашего баланса Telegram. Если их недостаточно, Telegram предложит пополнение.</small></section>
+<div class="ibi95-metrics"><section><small>Потрачено (последние 100 операций)</small><b id="ibi95-spent">—</b></section><section><small>Куплено скинов</small><b id="ibi95-owned">—</b></section></div>
+<section class="ibi95-panel"><div class="ibi95-panel-title"><h2>История покупок</h2><button onclick="ibi95History()">Обновить</button></div><div id="ibi95-purchases">Загрузка…</div></section>
+<section class="ibi95-panel"><h3>Пригласить друга</h3><p>Поделитесь игрой с друзьями.</p><button class="wide" onclick="invite()">Поделиться</button></section>
+<section class="ibi95-panel"><button class="wide ibi95-secondary" onclick="ibi95ShowTerms()">Условия покупки</button><button class="wide ibi95-secondary" onclick="ibi95Support()">Помощь с оплатой</button><small id="ibi95-support"></small></section>`;
+const ibi95OldShow=show;
+show=function(id){ibi95OldShow(id);if(id==='wallet'){ibi95CatalogLoad();ibi95History()}else if(id==='skins'){ibi95CatalogLoad()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('#wallet.active')){ibi95CatalogLoad();ibi95History()}});
+</script>
 </body>
 </html>
