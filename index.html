@@ -2747,7 +2747,7 @@ async function ibi95Api(action,args={}){
  if(!session||session.user?.app_metadata?.ibi_telegram_id!==telegramId||session.user.is_anonymous)throw Error('Не удалось подтвердить аккаунт Telegram');
  const r=await fetch('https://bdxxxezgsnntqnbzkoxu.supabase.co/functions/v1/ibi-stars',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_99S2WgzV5bQWuA4-9gWzTQ_K7v3f8th'},body:JSON.stringify({action,...args}),signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(22000):undefined});
  const j=await r.json().catch(()=>({}));
- if(!r.ok)throw Error(j.error||'Магазин ещё не подключён');
+ if(!r.ok)throw Error('HTTP '+r.status+' · '+(j.error||'Магазин ещё не подключён'));
  return j;
 }
 async function ibi95CatalogLoad(){
@@ -2844,7 +2844,7 @@ async function ibi95Purchase(id,lv,feedback,done){
  finally{ibi95Busy=false;done();}
 }
 const ibi95Wallet=document.getElementById('wallet');
-ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">IBI Wallet · 9.6D</span></header>
+ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">IBI Wallet · 9.6.3</span></header>
 <section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">✦</div><h2>IBI Wallet</h2><p>Ваш игровой баланс</p><strong id="ibi96-balance" style="font-size:40px;color:#ffda82">—</strong><div id="ibi96-status" class="ibi95-status" role="status">Загрузка баланса…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><button class="wide secondary" onclick="ibi96Load()">Обновить баланс</button><button class="wide secondary" onclick="ibi98Diagnostics()">Диагностика кошелька</button><pre id="ibi98-diag" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:12px"></pre></section>
 <section class="ibi95-panel"><h2>Пополнение через Stars</h2><p>1 ⭐ = 1 IBI</p><div id="ibi96-packages" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div><small>Пополнение доступно только тестовому аккаунту. Покупки пока отключены.</small></section>
 <section class="ibi95-panel"><h2>Операции IBI Wallet</h2><div id="ibi96-history">Загрузка…</div></section>
@@ -2869,7 +2869,7 @@ function ibi96Load(){
 }
 async function ibi98Diagnostics(){
  const el=document.getElementById('ibi98-diag');el.textContent='Проверка…';
- try{const j=await ibi95Deadline(ibi95Api('wallet_diagnostics'),30000,'Тайм-аут диагностики');const keys=['enabled','support_valid','webhook_secret_valid','webhook_matches','test_user_matches','wallet_payments_enabled'];el.textContent=keys.map(k=>k+': '+String(j[k])).join('\n');}catch(e){el.textContent='Ошибка: '+(e.message||'Диагностика недоступна');}
+ try{const j=await ibi95Deadline(ibi95Api('wallet_diagnostics'),30000,'Тайм-аут диагностики');const keys=['enabled','support_valid','webhook_secret_valid','webhook_matches','test_user_matches','wallet_payments_enabled'];el.textContent=keys.map(k=>k+': '+String(j[k])).join('\n');if(j.test_user_matches===true){try{const d=ibiDemoValidate(await ibi95Deadline(ibi95Api('demo_status'),30000,'Тайм-аут demo_status'));ibiDemoRender(d);el.textContent+='\ndemo_status: OK\ndemo_balance: '+d.balance;}catch(e){el.textContent+='\ndemo_status: ERROR · '+e.message;}} }catch(e){el.textContent='Ошибка: '+(e.message||'Диагностика недоступна');}
 }
 let ibi97Busy=false;
 async function ibi97Topup(n){
