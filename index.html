@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IBI CHECKERS · 9.4.1</title>
+<title>IBI CHECKERS · 9.4.2</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 
@@ -643,6 +643,35 @@ body.ibi93-searching{overflow:hidden}
 #bladeDialog .bladePreview .bladeAura{filter:none!important;animation:none}
 #bladeDialog .bladePreview .bladeSpin{animation:none}
 </style>
+<style>
+/* IBI 9.4.2: animation only on a bounded number of visible pieces. No GPU-heavy blur,
+   drop shadows, canvas loops, or per-piece JS timers. Preserve side outlines and crowns. */
+.ibi942-fx{isolation:isolate}
+.ibi942-motion{transform-box:view-box;transform-origin:50% 50%;animation-duration:var(--ibi942-speed,3.5s);animation-delay:var(--ibi942-delay,0s);animation-iteration-count:infinite;animation-timing-function:ease-in-out;animation-name:none}
+.ibi942-animated .ibi942-spin,.ibi94-equipped .ibi942-spin{animation-name:ibi942-spin;animation-timing-function:linear}
+.ibi942-animated .ibi942-twinkle,.ibi94-equipped .ibi942-twinkle{animation-name:ibi942-twinkle}
+.ibi942-animated .ibi942-flicker,.ibi94-equipped .ibi942-flicker{animation-name:ibi942-flicker}
+.ibi942-animated .ibi942-spark,.ibi94-equipped .ibi942-spark{animation-name:ibi942-spark}
+.ibi942-animated .ibi942-rush,.ibi94-equipped .ibi942-rush{animation-name:ibi942-rush}
+.ibi942-animated .ibi942-sway,.ibi94-equipped .ibi942-sway{animation-name:ibi942-sway}
+.ibi942-animated .ibi942-breathe,.ibi94-equipped .ibi942-breathe{animation-name:ibi942-breathe}
+.ibi942-animated .ibi942-snow,.ibi94-equipped .ibi942-snow{animation-name:ibi942-snow}
+@keyframes ibi942-spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+@keyframes ibi942-twinkle{0%,100%{opacity:.48;transform:rotate(-7deg) scale(.95)}50%{opacity:1;transform:rotate(7deg) scale(1.05)}}
+@keyframes ibi942-flicker{0%,100%{transform:rotate(-9deg) scale(.94);opacity:.55}30%{transform:rotate(5deg) scale(1.04);opacity:.96}65%{transform:rotate(15deg) scale(1);opacity:.8}}
+@keyframes ibi942-spark{0%,100%{opacity:.36;transform:rotate(0deg) scale(.96)}35%{opacity:1;transform:rotate(12deg) scale(1.04)}70%{opacity:.7;transform:rotate(23deg)}}
+@keyframes ibi942-rush{0%{transform:rotate(-25deg);opacity:.36}62%{transform:rotate(30deg);opacity:1}100%{transform:rotate(48deg);opacity:.36}}
+@keyframes ibi942-sway{0%,100%{transform:rotate(-15deg);opacity:.75}50%{transform:rotate(15deg);opacity:1}}
+@keyframes ibi942-breathe{0%,100%{transform:scale(.93);opacity:.56}50%{transform:scale(1.04);opacity:1}}
+@keyframes ibi942-snow{0%{transform:rotate(-10deg) translateY(-2px);opacity:.42}50%{transform:rotate(0deg);opacity:1}100%{transform:rotate(10deg) translateY(2px);opacity:.42}}
+html.ibi942-no-fx .ibi942-motion,html.ibi942-hidden .ibi942-motion{animation:none!important}
+.ibi942-effect-info{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}
+.ibi942-effect-info span{display:block;color:#d2c3ee;font-size:12px;line-height:1.4}
+.ibi942-effect-info button{background:#29243b;border:1px solid #65548d;color:#e9dcff;font-size:12px;padding:8px 10px;white-space:nowrap}
+.ibi942-effect-caption{margin:9px 0 0;color:#d6c8ff;font-size:13px;line-height:1.35}
+@media(prefers-reduced-motion:reduce){.ibi942-motion{animation:none!important}}
+
+</style>
 </head>
 <body>
 
@@ -1190,6 +1219,7 @@ setInterval(async()=>{
 function render(){
 let el=document.getElementById('board');
 el.innerHTML='';
+const fxBudget={white:0,black:0};
 for(let r=0;r<8;r++)for(let c=0;c<8;c++){
 let p=board[r][c],cell=document.createElement('button');
 cell.className='cell '+((r+c)%2?'dark':'light');
@@ -1201,6 +1231,10 @@ if(p){
 let piece=document.createElement('div');
 piece.className='piece '+(p>0?'white':'black');
 ibi94PaintPiece(piece,p);
+if(piece.classList.contains('ibi94-skinned')){
+ const side=p>0?'white':'black';
+ if(fxBudget[side]++<3||(selected&&selected[0]===r&&selected[1]===c))piece.classList.add('ibi942-animated');
+}
 cell.appendChild(piece);
 }
 cell.onclick=()=>tap(r,c);
@@ -1919,12 +1953,140 @@ function resolveSkinArt(i,s){
  return remoteState.get(i)==='ready'?remoteChosen.get(i):fallbackArt(i,s);
 }
 window.ibiSkinArtFallback=(el,i)=>{const s=catalog[i];if(!s)return;const fallback=fallbackArt(i,s);if(el.getAttribute('href')===fallback)return;if(isCar(s)&&s.name!=='Mercedes-Benz'&&!remoteFallback.has(i)){remoteFallback.set(i,true);remoteState.set(i,'pending');loadRemote(i,s,alternateLogo(s),true);}else remoteState.set(i,'failed');const o=isCar(s)?'21':'12',z=isCar(s)?'58':'76';for(const a of ['x','y'])el.setAttribute(a,o);for(const a of ['width','height'])el.setAttribute(a,z);el.removeAttribute('style');el.setAttribute('href',fallback);};
-function art(i,white,king,level){if(i<10){const c=["#398aff","#ff394d","#25e3b0","#a65aff","#00dfff","#ffc34c","#ff2949","#8bdcff","#ffdc88","#b653ff"][i];return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="${white?'#c5d4ef':'#101522'}" stroke="${white?'#e7efff':'#43465b'}" stroke-width="2"/>${level>1?`<circle class="bladeAura" cx="50" cy="50" r="43" fill="none" stroke="${c}" stroke-width="5" style="filter:drop-shadow(0 0 5px ${c})"/>`:""}<image href="${localURL(bladeImages[i])}" x="2" y="10" width="96" height="80" style="filter:brightness(${white?1.15:.8})"/>${level===3?`<circle class="bladeSpin" cx="50" cy="50" r="47" fill="none" stroke="${c}" stroke-width="2" stroke-dasharray="3 10"/>`:""}${king?'<path d="M35 10 L43 17 L50 5 L57 17 L65 10 L60 26 L40 26 Z" fill="#ffcf59" stroke="#8a5710"/>':""}</svg>`;}const s=catalog[i];if(!s)return '';const c=s.color,url=resolveSkinArt(i,s),frame=localURL(white?frameWhite[i-10]:frameBlack[i-10]);const remote=remoteState.get(i)==='ready',logo=s.group==='Автомобили';const size=logo?58:76;const offset=(100-size)/2;
+// IBI 9.4.2: original, lightweight thematic rim effects. Existing skin art is unchanged.
+// Each row is aligned to the existing catalog order, not the player's inventory.
+const ibiFxGroups={
+ 'Beyblade':[
+  ['wave','#37aaff','#d4f8ff','Дыхание синего дракона'],['flame','#ff4a28','#ffcd61','Огненный вихрь'],['shield','#31eab2','#c0fff0','Изумрудная защита'],['venom','#aa63ff','#c6ff66','Ядовитый след'],
+  ['bolt','#06dcff','#eaffff','Электроразряд'],['crown','#ffce55','#fff1b0','Львиное сияние'],['slash','#ff395f','#ffac49','Пламя хаоса'],['feather','#9ce6ff','#ecfbff','Ледяные перья'],['halo','#ffd488','#fff7da','Небесная орбита'],['vortex','#a870ff','#4deaff','Пустотный вихрь']
+ ],
+ 'Pokémon':[
+  ['bolt','#ffe03c','#fff9b0','Искры'],['flame','#ff692b','#ffd164','Пламенное дыхание'],['leaf','#6bef63','#c2ffe1','Листовой танец'],['wave','#55baff','#d6fbff','Водяные волны'],['petal','#ffc38d','#fff1d1','Мягкие звёзды'],
+  ['orbit','#b483ff','#ffc5ff','Психическая орбита'],['shadow','#9357ff','#e570f2','Призрачный туман'],['aura','#58c9ff','#d3fbff','Энергетическая аура'],['slash','#408dff','#adf5ff','Водяные сюрикены'],['bolt','#ffaf27','#ffffb5','Громовой разряд'],
+  ['wing','#ffbc62','#fff3bc','Драконьи крылья'],['bubble','#6ee7db','#f1fbe4','Сонные пузырьки'],['music','#ff93dc','#ffdafa','Розовая мелодия'],['coin','#ffd052','#ffebbb','Золотые монетки'],['vortex','#ffde4f','#a5e8ff','Беспокойная волна'],
+  ['flame','#ff6838','#ffcb60','Огненный бег'],['wave','#328bff','#f8c67a','Морской вихрь'],['ice','#75dcff','#dddfff','Морозные кристаллы'],['star','#ff9ade','#d3efff','Звёздная магия'],['petal','#fff0a4','#95dcff','Радужные лепестки'],
+  ['eclipse','#ffe15c','#a68eff','Лунное кольцо'],['halo','#e6a0ff','#fff2b5','Солнечная аура'],['vortex','#3de0a0','#ffeb73','Небесный змей'],['claw','#566fff','#ff6b78','Драконьи когти'],['shadow','#d63eff','#ff739e','Теневые вспышки']
+ ],
+ 'Bakugan':[
+  ['flame','#ff493e','#ffe27c','Драконье пламя'],['venom','#b36bff','#c9f879','Тёмная гидра'],['wave','#51c2ff','#e2fbff','Прилив'],['claw','#ffcf73','#fffcdf','Когти тигра'],['shield','#69d785','#f8d18d','Каменная броня'],
+  ['feather','#6bfbd5','#d6fff1','Ветер крыльев'],['bolt','#ffcb61','#fff9d0','Энергия Леонида'],['flame','#ff7942','#fff0a0','Огненные сопла'],['wing','#66e4a4','#ddffef','Воздушный поток'],['bubble','#5cbaff','#a5fff5','Водные пузырьки'],
+  ['eclipse','#a881fa','#d5ccec','Тёмное затмение'],['venom','#ff4e72','#d9ff70','Красная плазма'],['vortex','#9f66f9','#f69cff','Гидра вихря'],['flame','#ff6552','#fff0a7','Драконья вспышка'],['shadow','#c071fb','#ff8e91','Призрачное ядро'],
+  ['slash','#cd70e5','#fff2e2','Тёмный разрез'],['feather','#49e7b0','#e1fff3','Полёт сокола'],['wave','#2caafa','#9afff3','Водяные лезвия'],['crystal','#81e2ff','#ffdc8d','Кристальный щит'],['halo','#ffdb6f','#fff9de','Световой импульс']
+ ],
+ // Club-inspired palette, alternating stadium effects and individually seeded patterns.
+ 'Футбол':[
+  ['crown','#ffffff','#f0c35e','Золотая корона'],['stadium','#bf3877','#4297ff','Сине-гранатовые трибуны'],['stadium','#ff4b6e','#53b9ff','Парижские огни'],['wave','#87d4ff','#f4fcff','Голубая волна'],['stadium','#fa4448','#ffe8a2','Красные прожекторы'],
+  ['wing','#fa4d50','#f8eee5','Красное крыло'],['bolt','#ff4c57','#ffdc83','Пушечная вспышка'],['stadium','#4b8dff','#f5fcff','Синие прожекторы'],['feather','#f5f7ff','#91aafd','Белое крыло'],['stadium','#fa4460','#ffffff','Красно-белые трибуны'],
+  ['bolt','#ffe63b','#fdf39a','Жёлтая молния'],['stripe','#ffffff','#aaaaaf','Чёрно-белая лента'],['stripe','#ff3c50','#fde4da','Красная полоса'],['wave','#4b79ff','#d4e8ff','Синяя волна'],['wave','#63c9ff','#f9ffff','Голубой прилив'],
+  ['flame','#ff6350','#ffcd78','Римское пламя'],['stripe','#ff4b56','#f6f4ff','Красно-белая лента'],['stadium','#ff4d66','#ffffff','Прожекторы'],['flame','#ffad47','#fff4d3','Оранжевый импульс'],['stripe','#ff474f','#fff9f4','Алые полосы'],
+  ['wave','#549cfa','#f4fcff','Синяя волна'],['wing','#ff575b','#ffe5a2','Орлиное крыло'],['claw','#5bde8f','#f6ffea','Зелёные когти'],['leaf','#52de91','#f1ffee','Зелёные листья'],['stadium','#407cff','#ff6770','Красно-синие огни'],
+  ['stripe','#ffffff','#abb4c1','Монохромная лента'],['wave','#d783ad','#8bd4ff','Бордово-голубая волна'],['bolt','#fe4e53','#ffa279','Красный импульс'],['wave','#59bbf8','#ffffff','Морская волна'],['stadium','#ff526b','#629aff','Лионские огни']
+ ],
+ 'Автомобили':[
+  ['wheel','#42aaff','#e9f4ff','Синие обороты'],['chrome','#e3efff','#91afd0','Хромированная звезда'],['flame','#ff3b39','#ffdc49','Красное пламя'],['speed','#ffce4e','#f7f8ff','Золотой форсаж'],['stripe','#ffad49','#f3e4cb','Гоночная лента'],
+  ['rings','#e2e9ff','#78bcff','Серебряные кольца'],['orbit','#ff465b','#fff0ef','Красная орбита'],['speed','#ff4658','#fff2ee','Красный форсаж'],['chrome','#e1efff','#7acaff','Хромированный поток'],['wing','#e3e8ff','#ff566a','Металлические крылья'],
+  ['star','#72aaff','#f6faff','Звёздный след'],['crystal','#ff5265','#ffecdf','Три кристалла'],['chrome','#d9e6ff','#78baff','Световой хром'],['stripe','#effaff','#ff5d74','Световые полосы'],['wheel','#64a7ff','#e1f6ff','Синие обороты'],
+  ['shield','#ffd369','#fff0b2','Золотая броня'],['claw','#ff534a','#fff0ca','Мощный рывок'],['shield','#8bd878','#f6e5b1','Вездеходная броня'],['bolt','#ff5a70','#eff9ff','Электрический импульс'],['chrome','#82b7e8','#f5fbff','Стальная волна'],
+  ['wheel','#53a3f5','#eff8ff','Светящиеся диски'],['speed','#41a7ff','#ff6973','Синий гиперфорсаж'],['wing','#e9f4ff','#cfb38a','Серебряные крылья'],['crown','#e8d8b1','#f6f7ff','Королевский хром'],['speed','#ff942f','#fffabd','Оранжевый форсаж'],
+  ['wing','#73e1c8','#eff8ef','Зелёные крылья'],['shield','#84d69d','#e9f3c8','Зелёная броня'],['chrome','#d8f4ff','#a4ffd9','Хромированный блеск'],['claw','#b4d5ff','#f5f9ff','Львиный след'],['crystal','#ffe169','#fff5c7','Золотые ромбы']
+ ],
+ 'Новый год':[
+  ['snow','#ff6669','#fff4de','Снежная сказка'],['snow','#a0e9ff','#ffffff','Снегопад'],['gift','#ea526f','#f9d868','Подарочные ленты'],['tree','#56e698','#ffda6b','Огни ёлки'],['antler','#dca565','#ff6868','Оленьи искры'],
+  ['ice','#8ddfff','#f3ffff','Ледяные снежинки'],['bell','#ffd45c','#fff0a8','Звон колокольчиков'],['star','#ffde6a','#fff8d3','Рождественские звёзды'],['candy','#ff86be','#fff9ed','Карамельная спираль'],['crumb','#dfac79','#fff2bc','Пряничные искры'],
+  ['flame','#ff9b40','#ffecc0','Пламя свечи'],['snow','#ff6fa6','#9cecff','Морозные узоры'],['ornament','#ee627b','#ffd273','Ёлочные огоньки'],['confetti','#ff5b8b','#a6fcff','Праздничный салют'],['crystal','#86e6ff','#ecd5ff','Ледяные алмазы']
+ ],
+ 'Аниме':[
+  ['vortex','#ffac37','#ffefd0','Оранжевый вихрь'],['bolt','#b27bff','#f2d7ff','Лиловый разряд'],['feather','#f04b65','#f3e2d9','Красные перья'],['bolt','#78b8ff','#e7f9ff','Серебряная молния'],['flame','#ffab36','#fff59a','Золотая энергия'],
+  ['aura','#647aff','#f4eaff','Синяя энергия'],['wave','#ff6951','#fff2ae','Свободный вихрь'],['slash','#56ee9a','#edffee','Зелёный разрез'],['flame','#ff8e44','#ffed9e','Огненный шаг'],['wave','#32ceef','#fff0da','Водный поток'],
+  ['petal','#ff8ab2','#ffdce5','Розовые лепестки'],['eclipse','#62b8ff','#e6b2ff','Бесконечная орбита'],['claw','#fd4965','#ffe0ce','Алые рассечения'],['bolt','#87d67f','#ffda7c','Зелёный разряд'],['slash','#c2dddf','#f3f9ff','Стальной разрез']
+ ],
+ 'IBI':[
+  ['shadow','#9a6cff','#e1b3ff','Призрачное кольцо'],['gold','#ffc83f','#fff8cf','Золотой дождь'],['bolt','#2bfcde','#ff66f5','Неоновый импульс'],['crown','#dfb8ff','#ffde75','Королевское сияние'],['galaxy','#8e9cff','#ed86ff','Галактическая орбита']
+ ]
+};
+const ibiFxOffsets=Object.create(null);
+const ibiFxProfiles=catalog.map((s,i)=>{
+ const n=ibiFxOffsets[s.group]||0;ibiFxOffsets[s.group]=n+1;
+ const [motif,main,accent,label]=ibiFxGroups[s.group]?.[n]||['star','#ac8bff','#fff1cc','Звёздный свет'];
+ return {motif,main,accent,label,phase:(i*137.508)%360,speed:2.3+(i%11)*.16,seed:i};
+});
+// Motifs are tiny original paths near the outside of the disc; neither logo nor king is animated.
+const ibiFxShapes={
+ wave:'<path d="M-7 0Q-3 -6 1 0T9 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+ flame:'<path d="M0 -8C3 -4 1 -2 5 1Q8 8 0 8Q-8 6 -5 0L-2 2Q-4 -3 0 -8Z" fill="currentColor"/><path d="M0 1Q4 5 0 7Q-4 5 0 1Z" fill="#fff5be"/>',
+ bolt:'<path d="M1 -8L-6 1H-1L-3 8L7 -2H2L4 -8Z" fill="currentColor"/>',
+ shield:'<path d="M0 -7L6 -4L5 3L0 8L-5 3L-6 -4Z M0 -3V4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>',
+ venom:'<circle cx="0" cy="-2" r="4" fill="currentColor"/><path d="M0 1L-4 7M1 1L5 7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ crown:'<path d="M-7 -4L-3 0L0 -7L3 0L7 -4L5 5H-5Z" fill="currentColor"/><path d="M-5 7H5" stroke="currentColor" stroke-width="1.5"/>',
+ slash:'<path d="M-7 5L4 -7M-2 7L8 -3" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ feather:'<path d="M-6 6Q-8 -5 6 -8Q9 4 -6 6Z" fill="currentColor"/><path d="M-6 7L5 -6" stroke="#fafaff" stroke-width="1"/>',
+ halo:'<ellipse cx="0" cy="0" rx="7" ry="3.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="0" cy="0" r="1.5" fill="currentColor"/>',
+ vortex:'<path d="M0 -7C10 -4 8 7 0 6C-7 6 -7 -4 -1 -4Q4 -4 3 1" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+ leaf:'<path d="M-6 5Q-7 -8 8 -6Q6 7 -6 5Z" fill="currentColor"/><path d="M-6 6L6 -5" stroke="#fff" stroke-width="1"/>',
+ petal:'<path d="M0 -7C9 -2 8 5 0 7C-8 5 -9 -2 0 -7Z" fill="currentColor"/>',
+ orbit:'<ellipse cx="0" cy="0" rx="7" ry="4" transform="rotate(-40)" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="5" cy="-4" r="2" fill="currentColor"/>',
+ shadow:'<path d="M-7 4Q0 -8 7 4Q5 -2 0 7Q-3 1 -7 4Z" fill="currentColor"/>',
+ aura:'<path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z" fill="currentColor"/><circle r="3" fill="#fff" opacity=".7"/>',
+ wing:'<path d="M0 4Q-7 4 -8 -6L-2 -1L0 3L2 -1L8 -6Q7 4 0 4Z" fill="currentColor"/>',
+ bubble:'<circle r="4.5" fill="none" stroke="currentColor" stroke-width="1.8"/><circle cx="-2" cy="-2" r="1.2" fill="#fff"/><circle cx="6" cy="-5" r="2" fill="currentColor"/>',
+ music:'<path d="M1 5V-6L7 -4V-1L1 -3" fill="none" stroke="currentColor" stroke-width="2"/><ellipse cx="-2" cy="5" rx="3" ry="2.4" fill="currentColor"/>',
+ coin:'<circle r="6" stroke="currentColor" stroke-width="2" fill="none"/><path d="M0 -3V3M-2 0H2" stroke="currentColor" stroke-width="1.7"/>',
+ ice:'<path d="M0 -8L5 -2L3 5L0 8L-3 5L-5 -2Z" fill="currentColor"/><path d="M0 -8V8M-5 -2H5" stroke="#fff" stroke-width="1" opacity=".8"/>',
+ star:'<path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z" fill="currentColor"/>',
+ eclipse:'<path d="M4 -7A8 8 0 1 0 7 4A7 7 0 0 1 4 -7Z" fill="currentColor"/>',
+ claw:'<path d="M-7 4Q-4 -2 -4 -7M-1 7Q2 0 2 -6M5 5Q8 0 8 -4" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linecap="round"/>',
+ crystal:'<path d="M0 -8L7 0L0 8L-7 0Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="M0 -8L0 8L7 0" stroke="currentColor" fill="currentColor" opacity=".6"/>',
+ stadium:'<path d="M-7 -5L-3 -5L0 5L3 -5L7 -5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="0" cy="6" r="2" fill="currentColor"/>',
+ stripe:'<path d="M-7 4L-3 -6M-1 6L3 -6M5 5L8 -4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/>',
+ wheel:'<circle r="6" stroke="currentColor" stroke-width="1.6" fill="none"/><path d="M0 -6V6M-6 0H6M-4 -4L4 4M-4 4L4 -4" stroke="currentColor" stroke-width="1.2"/>',
+ chrome:'<path d="M-8 1L-4 -5L0 0L4 -5L8 1L0 6Z" fill="currentColor"/><path d="M-6 1H6" stroke="#fff" stroke-width="1.5"/>',
+ speed:'<path d="M-8 -5H1L7 0L1 5H-8L-2 0Z" fill="currentColor"/><path d="M-7 0H-2" stroke="#fff" stroke-width="1.5"/>',
+ rings:'<circle cx="-4" cy="0" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/><circle cx="3" cy="0" r="3.5" fill="none" stroke="currentColor" stroke-width="1.5"/>',
+ snow:'<path d="M0 -7V7M-6 -3.5L6 3.5M-6 3.5L6 -3.5M-2 -5L0 -3L2 -5M-2 5L0 3L2 5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
+ gift:'<path d="M-6 -1H6V6H-6Z M0 -1C-10 -10 -4 -10 0 -1C4 -10 10 -10 0 -1Z" fill="currentColor"/><path d="M0 -1V6M-6 2H6" stroke="#fff" stroke-width="1.4"/>',
+ tree:'<path d="M0 -8L5 -2H3L7 4H1V8H-1V4H-7L-3 -2H-5Z" fill="currentColor"/><circle cy="-2" r="1.3" fill="#fff1a1"/>',
+ antler:'<path d="M0 7V-1M0 0L-6 -7M-3 -3V-7M0 0L6 -7M3 -3V-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
+ bell:'<path d="M-6 4Q-3 1 -3 -4Q0 -8 3 -4Q3 1 6 4Z" fill="currentColor"/><circle cy="6" r="2" fill="currentColor"/>',
+ candy:'<path d="M-6 4L3 -5Q7 -7 8 -3" stroke="currentColor" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M-4 0L-1 2M0 -4L3 -2" stroke="#fff" stroke-width="1.4"/>',
+ crumb:'<circle cx="-4" cy="-3" r="2.7" fill="currentColor"/><circle cx="4" cy="1" r="2.1" fill="currentColor"/><circle cx="-2" cy="5" r="1.8" fill="currentColor"/>',
+ ornament:'<circle cy="1" r="5.5" fill="currentColor"/><path d="M-2 -5H2V-8H-2Z" fill="currentColor"/><path d="M-4 1Q0 5 4 1" stroke="#fff" fill="none" stroke-width="1.3"/>',
+ confetti:'<path d="M-6 -7L-3 -3M6 -6L3 -2M-7 3L-2 1M7 5L2 3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><circle r="2" fill="currentColor"/>',
+ gold:'<path d="M0 -8L2 -2L8 0L2 2L0 8L-2 2L-8 0L-2 -2Z" fill="currentColor"/><circle cx="6" cy="-6" r="1.7" fill="#fff9dd"/>',
+ galaxy:'<ellipse rx="8" ry="3" transform="rotate(-35)" fill="none" stroke="currentColor" stroke-width="1.5"/><circle r="2.3" fill="currentColor"/><circle cx="6" cy="-4" r="1.5" fill="#fff"/>'
+};
+const ibiFxMotion={
+ flame:'flicker',bolt:'spark',speed:'rush',wheel:'spin',rings:'spin',stripe:'rush',wave:'sway',vortex:'spin',venom:'sway',shadow:'breathe',eclipse:'spin',
+ snow:'snow',ice:'twinkle',gold:'twinkle',star:'twinkle',crown:'breathe',halo:'spin',orbit:'spin',galaxy:'spin',leaf:'sway',wing:'sway',feather:'sway',
+ petal:'snow',bubble:'breathe',music:'sway',coin:'spin',claw:'rush',slash:'rush',shield:'breathe',crystal:'twinkle',stadium:'spark',chrome:'rush',aura:'breathe',
+ gift:'sway',tree:'twinkle',antler:'sway',bell:'sway',candy:'spin',crumb:'snow',ornament:'sway',confetti:'spark'
+};
+function ibiFxMarkup(i,lv=1){
+ const p=ibiFxProfiles[i];if(!p)return '';
+ lv=Math.max(1,Math.min(3,Number(lv)||1));
+ const c=p.main,a=p.accent,m=ibiFxShapes[p.motif]||ibiFxShapes.star,phase=p.phase;
+ const count=lv===1?2:lv===2?4:6;
+ const radius=lv===1?43:lv===2?44:43;
+ const scale=lv===1?.63:lv===2?.8:.88;
+ const marks=Array.from({length:count},(_,k)=>{
+   const angle=(phase+k*360/count+(k%2)*(p.seed%7)).toFixed(1);
+   return '<g transform="rotate('+angle+' 50 50) translate(50 '+(50-radius)+') scale('+scale+')" color="'+(k%2?a:c)+'">'+m+'</g>';
+ }).join('');
+ // Different levels are distinct even with animations disabled.
+ const dash=lv===1?'14 124':lv===2?'26 17 5 21':'38 10 9 13';
+ const ring='<circle cx="50" cy="50" r="42" fill="none" stroke="'+c+'" stroke-width="'+(lv===1?1.5:lv===2?2.7:3.5)+'" opacity="'+(lv===1?.5:.8)+'" stroke-dasharray="'+dash+'" transform="rotate('+phase.toFixed(1)+' 50 50)"/>';
+ const bonus=lv===3?'<circle cx="50" cy="50" r="36.5" fill="none" stroke="'+a+'" stroke-width="1.4" opacity=".75" stroke-dasharray="3 18" transform="rotate('+(-phase).toFixed(1)+' 50 50)"/>':'';
+ return '<g class="ibi942-fx ibi942-level-'+lv+'" pointer-events="none">'+ring+bonus+'<g class="ibi942-motion ibi942-'+(ibiFxMotion[p.motif]||'breathe')+'" style="--ibi942-speed:'+(p.speed/(lv===3?1.25:lv===1?.82:1)).toFixed(2)+'s;--ibi942-delay:-'+(phase/180).toFixed(2)+'s">'+marks+'</g></g>';
+}
+function ibiFxCaption(i,lv){
+ return (ibiFxProfiles[i]?.label||'Свечение')+' · '+['','Мягкое свечение','Активный эффект','Максимальная энергия'][lv];
+}
+
+function art(i,white,king,level){if(i<10){const c=["#398aff","#ff394d","#25e3b0","#a65aff","#00dfff","#ffc34c","#ff2949","#8bdcff","#ffdc88","#b653ff"][i];return `<svg viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="43" fill="${white?'#c5d4ef':'#101522'}" stroke="${white?'#e7efff':'#43465b'}" stroke-width="2"/><image href="${localURL(bladeImages[i])}" x="2" y="10" width="96" height="80" style="filter:brightness(${white?1.15:.8})"/>${ibiFxMarkup(i,level)}${king?'<path d="M35 10 L43 17 L50 5 L57 17 L65 10 L60 26 L40 26 Z" fill="#ffcf59" stroke="#8a5710"/>':""}</svg>`;}const s=catalog[i];if(!s)return '';const c=s.color,url=resolveSkinArt(i,s),frame=localURL(white?frameWhite[i-10]:frameBlack[i-10]);const remote=remoteState.get(i)==='ready',logo=s.group==='Автомобили';const size=logo?58:76;const offset=(100-size)/2;
 return `<svg viewBox="0 0 100 100" aria-hidden="true">
-${level>1?`<circle class="bladeAura" cx="50" cy="50" r="45" fill="none" stroke="${c}" stroke-width="5" style="filter:drop-shadow(0 0 5px ${c})"/>`:''}
+
 <image href="${frame}" x="0" y="0" width="100" height="100" preserveAspectRatio="xMidYMid meet"/>
 <image class="skinPortrait" data-skin-art="${i}" href="${url}" ${logo&&remoteFallback.has(i)?'style="filter:drop-shadow(0 0 2px #fff)"':''} x="${offset}" y="${offset}" width="${size}" height="${size}" preserveAspectRatio="xMidYMid meet" onerror="window.ibiSkinArtFallback(this,${i})"/>
-${level===3?`<circle class="bladeSpin" cx="50" cy="50" r="48" fill="none" stroke="${c}" stroke-width="3" stroke-dasharray="3 9"/>`:''}
+${ibiFxMarkup(i,level)}
 ${king?'<path d="M35 10 L43 17 L50 5 L57 17 L65 10 L60 26 L40 26 Z" fill="#ffcf59" stroke="#8a5710" stroke-width="1.5"/>':''}</svg>`}
 
 window.bladeArt=art;
@@ -1986,6 +2148,17 @@ buy=async function(i){
   if(i!==0)return;
   try{await ibi94EquipSkin(0,1);shopError='';draw()}catch(e){shopError=e.message;draw()}
 };
+let ibi942FxOn=true;
+try{ibi942FxOn=localStorage.getItem('ibi-skin-motion')!=='off'}catch(e){}
+function ibi942ApplyMotion(){
+ document.documentElement.classList.toggle('ibi942-no-fx',!ibi942FxOn);
+ document.documentElement.classList.toggle('ibi942-hidden',document.hidden);
+ const b=document.getElementById('ibi942-motion-toggle');
+ if(b){b.textContent='Анимация: '+(ibi942FxOn?'вкл':'выкл');b.setAttribute('aria-pressed',String(ibi942FxOn))}
+}
+window.ibi942ToggleMotion=()=>{ibi942FxOn=!ibi942FxOn;try{localStorage.setItem('ibi-skin-motion',ibi942FxOn?'on':'off')}catch(e){}ibi942ApplyMotion()};
+document.addEventListener('visibilitychange',ibi942ApplyMotion);
+ibi942ApplyMotion();
 const dialog=document.createElement('section');dialog.id='bladeDialog';dialog.hidden=true;document.body.append(dialog);
 window.bladeOpen=i=>{chosen=i;level=data.skin===i+5?data.equippedLevel||1:Math.max(1,window.bladeLevel(i+5));shopError='';catalogScroll=window.scrollY;previewOpen=true;dialog.hidden=false;draw();preview()};
 window.bladeClose=()=>{dialog.hidden=true;dialog.replaceChildren();previewOpen=false;draw();window.scrollTo(0,catalogScroll)};
@@ -2000,7 +2173,7 @@ window.bladeClaim=async()=>{
 function preview(){
   const s=catalog[chosen],id=chosen+5,has=data.owned.includes(id),max=has?window.bladeLevel(id):0,owned=has&&max>=level,equipped=data.skin===id&&data.equippedLevel===level;
   const pieces=[false,true].map(white=>[false,true].map(king=>art(chosen,white,king,level)));
-  dialog.innerHTML=`<button class="ibi94-back" onclick="bladeClose()">‹ Коллекция</button><div class="ibi94-skin-title"><div><small style="color:${rc[s.r]}">${rarity[s.r]}</small><h1>${s.name}</h1></div>${equipped?'<span class="ibi94-selected-label">✓ Выбрано</span>':''}</div><div class="ibi94-preview-caption"><span>⚪ Белые</span><span>⚫ Чёрные</span></div><div class="bladePreview">${Array.from({length:64},(_,j)=>{let r=j>>3,c=j%8,d=(r+c)%2;return '<div style="background:'+(d?'#252c48':'#c9cce0')+'">'+(d&&(r<3||r>4)?'<span class="ibi94-demo-piece '+(r>4?'ibi94-white':'ibi94-black')+'">'+pieces[r>4?1:0][j===7||j===56?1:0]+'</span>':'')+'</div>'}).join('')}</div><h3>Уровень оформления</h3><div class="bladeLevels ibi94-levels">${[1,2,3].map(l=>`<button class="${l===level?'chosen':''}" aria-pressed="${l===level}" onclick="bladePreviewLevel(${l})">${l<=max?'✓':'🔒'} Ур. ${l}<small>${l<=max?'Открыт':'Закрыт'}</small></button>`).join('')}</div><div class="ibi94-unlock"><b>${has?'Скин открыт':'Откроется за '+s.goal+' побед онлайн'}</b><span>${has?'Уровни: '+max+'/3':Math.min(progress(s),s.goal)+' / '+s.goal}</span><div class="bladeBar"><i style="width:${has?max/3*100:Math.min(100,progress(s)/s.goal*100)}%"></i></div></div><p class="ibi94-help">Оформление применяется только к вашим шашкам. Цвет обводки показывает сторону.</p><p role="status">${String(shopError||ibi94SkinError).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p><button class="wide ibi94-claim" ${!owned||equipped||claiming?'disabled':''} onclick="bladeClaim()">${claiming?'Сохраняем…':equipped?'✓ Выбрано':owned?'Выбрать скин':has?'Уровень закрыт':'Скин заблокирован'}</button>`;
+  dialog.innerHTML=`<button class="ibi94-back" onclick="bladeClose()">‹ Коллекция</button><div class="ibi94-skin-title"><div><small style="color:${rc[s.r]}">${rarity[s.r]}</small><h1>${s.name}</h1></div>${equipped?'<span class="ibi94-selected-label">✓ Выбрано</span>':''}</div><div class="ibi94-preview-caption"><span>⚪ Белые</span><span>⚫ Чёрные</span></div><div class="ibi942-effect-info"><span>${ibiFxCaption(chosen,level)}</span><button id="ibi942-motion-toggle" onclick="ibi942ToggleMotion()" aria-pressed="${ibi942FxOn}">Анимация: ${ibi942FxOn?'вкл':'выкл'}</button></div><div class="bladePreview">${Array.from({length:64},(_,j)=>{let r=j>>3,c=j%8,d=(r+c)%2;return '<div style="background:'+(d?'#252c48':'#c9cce0')+'">'+(d&&(r<3||r>4)?'<span class="ibi94-demo-piece '+(r>4?'ibi94-white':'ibi94-black')+([1,7,17,23,40,46,56,62].includes(j)?' ibi942-animated':'')+'">'+pieces[r>4?1:0][j===7||j===56?1:0]+'</span>':'')+'</div>'}).join('')}</div><h3>Уровень оформления</h3><div class="bladeLevels ibi94-levels">${[1,2,3].map(l=>`<button class="${l===level?'chosen':''}" aria-pressed="${l===level}" onclick="bladePreviewLevel(${l})">${l<=max?'✓':'🔒'} Ур. ${l}<small>${l<=max?'Открыт':'Закрыт'}</small></button>`).join('')}</div><div class="ibi94-unlock"><b>${has?'Скин открыт':'Откроется за '+s.goal+' побед онлайн'}</b><span>${has?'Уровни: '+max+'/3':Math.min(progress(s),s.goal)+' / '+s.goal}</span><div class="bladeBar"><i style="width:${has?max/3*100:Math.min(100,progress(s)/s.goal*100)}%"></i></div></div><p class="ibi94-help">Оформление применяется только к вашим шашкам. Цвет обводки показывает сторону.</p><p role="status">${String(shopError||ibi94SkinError).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}</p><button class="wide ibi94-claim" ${!owned||equipped||claiming?'disabled':''} onclick="bladeClaim()">${claiming?'Сохраняем…':equipped?'✓ Выбрано':owned?'Выбрать скин':has?'Уровень закрыт':'Скин заблокирован'}</button>`;
 }
 refresh();
 
@@ -2544,7 +2717,7 @@ show=function(id){
 const settings=home.querySelector('.v3settings');
 if(settings)profile.append(settings);
 for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
-const footer=el('p','ibi91-footer','IBI CHECKERS · 9.4.1');home.append(footer);
+const footer=el('p','ibi91-footer','IBI CHECKERS · 9.4.2');home.append(footer);
 const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
 for(let i=0;i<navButtons.length;i++){
   const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
