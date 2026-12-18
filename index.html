@@ -730,6 +730,7 @@ let searching = false;
 let onlineBusy = false;
 let onlineTimer = null;
 let onlineToken = 0;
+let onlineLive=null, onlinePollRequest=null, onlineNeedsSync=false, ibiMoveVisual=null;
 
 const hero = document.querySelector('.hero');
 
@@ -789,6 +790,8 @@ async function connectOnline() {
 
 function stopOnline() {
   onlineToken++;
+  stopOnlineTransport();
+  onlineBusy=false;
   searching = false;
   clearTimeout(onlineTimer);
   onlineTimer = null;
@@ -872,11 +875,13 @@ async function loadOnlineGame(id,token) {
   syncOnline(data);
 
   onlineStatus('Соперник найден!');
-  pollOnline(id,token);
+  watchOnline(id,token);
 }
 
 function syncOnline(g) {
-  if(onlineGame && g.revision < onlineGame.revision) return;
+  if(!g||!onlineGame||g.id!==onlineGame.id||onlineRevision(g)<onlineRevision(onlineGame)||
+     (onlineGame.status==='finished'&&g.status==='active')) return;
+  if(onlineRevision(g)>onlineRevision(onlineGame)||g.status!==onlineGame.status)onlineNeedsSync=false;
 
   onlineGame = g;
   board = g.board;
@@ -892,37 +897,185 @@ function syncOnline(g) {
   render();
 }
 
-async function pollOnline(id,token) {
-  if(token !== onlineToken || mode !== 'online') return;
-
-  try {
-    if(!onlineBusy) {
-      const {data,error} = await ibiDB
-        .from('games')
-        .select('*')
-        .eq('id',id)
-        .single();
-
-      if(token !== onlineToken) return;
-      if(error) throw error;
-
-      if(!onlineBusy &&
-         data.revision !== onlineGame.revision) {
-        syncOnline(data);
-      }
+// 9.2: push-based online game updates, with a bounded read-only fallback.
+function onlineIsCurrent(id,token) {
+  return token===onlineToken && mode==='online' && onlineGame?.id===id;
+}
+function onlineRevision(g) {
+  return Number(g?.revision??0);
+}
+function onlineValidRow(g,id) {
+  return g?.id===id && Number.isSafeInteger(onlineRevision(g)) &&
+    onlineRevision(g)>=0 && [1,-1].includes(g.turn) &&
+    ['active','finished'].includes(g.status) &&
+    Array.isArray(g.board) && g.board.length===8 &&
+    g.board.every(row=>Array.isArray(row)&&row.length===8&&
+      row.every(piece=>[-2,-1,0,1,2].includes(piece)));
+}
+function onlineNewer(g) {
+  if(!onlineGame)return false;
+  const a=onlineRevision(g),b=onlineRevision(onlineGame);
+  return a>b || (a===b && onlineGame.status==='active' && g.status==='finished');
+}
+function clearOnlineRecovery(confirmed) {
+  const note=document.getElementById('ibi8-notice');
+  if(note?.textContent==='Проверяем ход и связь с сервером…')note.textContent=confirmed?'':'Ход не подтверждён. Можно повторить.';
+}
+function updateTransportBadge() {
+  const badge=document.getElementById('ibi8-ping');
+  if(!badge)return;
+  const connected=onlineLive?.connected && onlineLive?.confirmed;
+  badge.dataset.transport=connected?'live':'fallback';
+  badge.title=connected?'Realtime · получение ходов по WebSocket':'Резервное обновление ходов';
+}
+function clearMovePreview() {
+  const p=ibiMoveVisual;ibiMoveVisual=null;
+  if(!p)return;
+  try{p.animation?.cancel();}catch{}
+  if(p.piece)p.piece.style.transform='';
+  if(p.cell)p.cell.style.zIndex='';
+}
+function previewOnlineMove(move) {
+  clearMovePreview();
+  const cells=document.querySelectorAll('#board .cell');
+  const from=move.from[0]*8+move.from[1],to=move.r*8+move.c;
+  const cell=cells[from],dest=cells[to],piece=cell?.querySelector('.piece');
+  if(!piece||!dest)return;
+  const a=cell.getBoundingClientRect(),b=dest.getBoundingClientRect();
+  const transform='translate('+(b.left-a.left)+'px,'+(b.top-a.top)+'px)';
+  cell.style.zIndex='5';
+  let animation=null;
+  try{
+    if(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches||!piece.animate){
+      piece.style.transform=transform;
+    }else{
+      animation=piece.animate([{transform:'translate(0,0)'},{transform}],
+        {duration:120,easing:'cubic-bezier(.2,.8,.2,1)',fill:'forwards'});
     }
-  } catch(e) {
-    if(token !== onlineToken) return;
-    document.getElementById('status').textContent =
-      'Переподключение...';
+  }catch{piece.style.transform=transform;}
+  // Visual feedback only; the board, turn, captures and rating remain server-owned.
+  ibiMoveVisual={from,to,cell,piece,animation};
+}
+function stopOnlineTransport() {
+  const live=onlineLive;onlineLive=null;
+  if(live?.channel){
+    try{Promise.resolve(ibiDB.removeChannel(live.channel)).catch(()=>{});}catch{}
   }
-
-  if(token === onlineToken && !ended) {
-    onlineTimer = setTimeout(
-      ()=>pollOnline(id,token),1200
-    );
+  const req=onlinePollRequest;onlinePollRequest=null;
+  if(req){req.cancelled=true;req.controller?.abort();}
+  clearMovePreview();
+  onlineNeedsSync=false;
+  updateTransportBadge();
+}
+function abortOnlineReadForMove() {
+  if(onlinePollRequest){
+    onlinePollRequest.cancelled=true;
+    onlinePollRequest.controller?.abort();
   }
 }
+async function onlineBoundedRequest(builder,controller,timeout=7000) {
+  if(!controller||typeof builder.abortSignal!=='function')return await builder;
+  const timer=setTimeout(()=>controller.abort(),timeout);
+  try{return await builder.abortSignal(controller.signal);}
+  finally{clearTimeout(timer);}
+}
+function scheduleOnlinePoll(id,token,delay) {
+  if(!onlineIsCurrent(id,token)||ended)return;
+  clearTimeout(onlineTimer);
+  onlineTimer=setTimeout(()=>{onlineTimer=null;pollOnline(id,token);},delay);
+}
+function nextOnlinePoll() {
+  const live=onlineLive;
+  if(document.hidden)return 4000;
+  if(live?.failures)return Math.min(5000,600*2**Math.min(live.failures,3));
+  if(onlineNeedsSync)return 300;
+  if(live?.connected&&live.confirmed)return turn===mySide?3000:1800;
+  return turn===mySide?950:400;
+}
+function acceptOnlineUpdate(g,id,token,source) {
+  if(!onlineIsCurrent(id,token)||!onlineValidRow(g,id))return false;
+  if(g.player1!==onlineGame.player1||g.player2!==onlineGame.player2)return false;
+  const live=onlineLive;
+  if(source==='push'&&live?.id===id){
+    live.confirmed=true;live.failures=0;updateTransportBadge();
+  }
+  if(!onlineNewer(g))return false;
+  if(ended&&g.status==='active')return false;
+  // A fetch can uncover a missed event. Stay on the faster fallback until push works again.
+  if(source==='read'&&live?.confirmed&&turn!==mySide){
+    live.confirmed=false;updateTransportBadge();
+  }
+  if(onlineNeedsSync)clearOnlineRecovery(true);
+  onlineNeedsSync=false;
+  syncOnline(g);
+  if(ended){
+    clearTimeout(onlineTimer);onlineTimer=null;
+    stopOnlineTransport();
+  }
+  return true;
+}
+function watchOnline(id,token) {
+  if(!onlineIsCurrent(id,token)||ended)return;
+  const live={id,token,channel:null,connected:false,confirmed:false,failures:0};
+  onlineLive=live;updateTransportBadge();
+  try{
+    live.channel=ibiDB.channel('ibi-game-'+id+'-'+token)
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'games',filter:'id=eq.'+id},
+        payload=>{
+          if(onlineLive!==live||!onlineIsCurrent(id,token))return;
+          acceptOnlineUpdate(payload.new,id,token,'push');
+          if(!ended&&!onlineBusy&&!onlinePollRequest)scheduleOnlinePoll(id,token,nextOnlinePoll());
+        })
+      .subscribe(status=>{
+        if(onlineLive!==live||!onlineIsCurrent(id,token))return;
+        live.connected=status==='SUBSCRIBED';
+        if(!live.connected)live.confirmed=false;
+        live.failures=0;updateTransportBadge();
+        // Catch changes committed before subscribing or during reconnect.
+        scheduleOnlinePoll(id,token,0);
+      });
+  }catch(e){live.connected=false;live.confirmed=false;}
+  scheduleOnlinePoll(id,token,0);
+}
+async function pollOnline(id,token) {
+  if(!onlineIsCurrent(id,token)||ended)return;
+  if(onlineBusy||onlinePollRequest){
+    scheduleOnlinePoll(id,token,180);return;
+  }
+  const req={id,token,cancelled:false,controller:typeof AbortController==='function'?new AbortController():null};
+  onlinePollRequest=req;
+  try{
+    // Read only the current match. Never submit a move from a read or socket event.
+    const {data,error}=await onlineBoundedRequest(
+      ibiDB.from('games').select('*').eq('id',id).single(),req.controller,6000);
+    if(req.cancelled||!onlineIsCurrent(id,token))return;
+    if(error)throw error;
+    if(!onlineValidRow(data,id))throw new Error('Некорректное состояние партии');
+    if(onlineLive)onlineLive.failures=0;
+    if(!onlineBusy){
+      const recovering=onlineNeedsSync;
+      if(onlineRevision(data)>=onlineRevision(onlineGame)){
+        if(recovering)clearOnlineRecovery(onlineNewer(data));
+        onlineNeedsSync=false;
+      }
+      acceptOnlineUpdate(data,id,token,'read');
+    }
+  }catch(e){
+    if(!req.cancelled&&onlineIsCurrent(id,token)&&onlineLive)onlineLive.failures++;
+  }finally{
+    if(onlinePollRequest===req){
+      onlinePollRequest=null;
+      if(onlineIsCurrent(id,token)&&!ended){
+        scheduleOnlinePoll(id,token,nextOnlinePoll());
+      }
+    }
+  }
+}
+function wakeOnlineTransport(){
+  if(mode==='online'&&onlineGame&&!ended)scheduleOnlinePoll(onlineGame.id,onlineToken,0);
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)wakeOnlineTransport();});
+window.addEventListener('online',wakeOnlineTransport);
 
 const oldRender = render;
 
@@ -959,7 +1112,7 @@ tap = function(r,c) {
     return;
   }
 
-  if(ended || onlineBusy || turn !== mySide) return;
+  if(ended || onlineBusy || onlineNeedsSync || turn !== mySide) return;
 
   const move = targets.find(x=>x.r===r && x.c===c);
 
@@ -980,32 +1133,38 @@ tap = function(r,c) {
 };
 
 async function sendOnlineMove(move) {
-  if(onlineBusy || !onlineGame) return;
-
-  onlineBusy = true;
-  const token = onlineToken;
-
-  try {
-    const {data,error} = await ibiDB.rpc(
-      'ibi_make_move',{
-        p_game:onlineGame.id,
-        p_revision:onlineGame.revision,
-        p_from:move.from,
-        p_to:[move.r,move.c]
-      }
-    );
-
-    if(token !== onlineToken) return;
-    if(error) throw error;
-
-    syncOnline(data);
-
-  } catch(e) {
-    if(token === onlineToken) {
-      alert('Ошибка хода: '+e.message);
+  if(onlineBusy||onlineNeedsSync||!onlineGame||ended||turn!==mySide)return;
+  const token=onlineToken,id=onlineGame.id,revision=onlineGame.revision;
+  onlineBusy=true;
+  clearTimeout(onlineTimer);onlineTimer=null;
+  abortOnlineReadForMove();
+  previewOnlineMove(move);
+  const status=document.getElementById('status');
+  if(status)status.textContent='Отправляем ход…';
+  const note=document.getElementById('ibi8-notice');
+  if(note)note.textContent='';
+  const controller=typeof AbortController==='function'?new AbortController():null;
+  let failed=false;
+  try{
+    const {data,error}=await onlineBoundedRequest(ibiDB.rpc('ibi_make_move',{
+      p_game:id,p_revision:revision,p_from:move.from,p_to:[move.r,move.c]
+    }),controller,9000);
+    if(!onlineIsCurrent(id,token))return;
+    if(error)throw error;
+    if(!onlineValidRow(data,id))throw new Error('Сервер не подтвердил состояние партии');
+    acceptOnlineUpdate(data,id,token,'rpc');
+    if(onlineRevision(onlineGame)<=Number(revision??0)&&!ended)throw new Error('Ход не подтверждён');
+  }catch(e){
+    if(onlineIsCurrent(id,token)&&onlineRevision(onlineGame)<=Number(revision??0)&&!ended){
+      failed=true;onlineNeedsSync=true;
+      if(note)note.textContent='Проверяем ход и связь с сервером…';
     }
-  } finally {
-    onlineBusy = false;
+  }finally{
+    if(onlineIsCurrent(id,token)){
+      clearMovePreview();onlineBusy=false;
+      if(failed)render();
+      if(!ended&&!onlinePollRequest)scheduleOnlinePoll(id,token,failed?0:nextOnlinePoll());
+    }
   }
 }
 
@@ -1054,10 +1213,10 @@ const gameFor=p=>games.find(g=>g.player1===p.id||g.player2===p.id);
 function draw(){const q=$('duelSearch').value.toLowerCase();const list=$('duelList');list.replaceChildren();$('onlineCount').textContent=roster.filter(live).length+' в сети';const friendPriority=p=>friends.some(x=>(x.sender===p.id||x.receiver===p.id)&&x.status==='accepted')?2:friends.some(x=>x.sender===p.id&&x.status==='pending')?1:0;const sorted=[...roster].sort((a,b)=>friendPriority(b)-friendPriority(a)||Number(live(b))-Number(live(a)));for(const p of sorted.filter(p=>(p.username||'').toLowerCase().includes(q))){const g=gameFor(p),on=live(p),available=on&&p.ready_to_play&&!g;const row=document.createElement('div');row.className='socialPlayer';const av=document.createElement('div');av.className='socialAvatar';av.textContent=(p.username||'И').slice(0,1).toUpperCase();if(/^https:\/\//i.test(p.avatar||'')){const im=document.createElement('img');im.src=p.avatar;im.onerror=()=>im.remove();av.append(im)}const dot=document.createElement('i');dot.style.background=g?'#efbd55':on?'#44c66b':'#777d89';av.append(dot);const info=document.createElement('div');info.className='socialInfo';const name=document.createElement('b');name.textContent=p.username||'Игрок';const meta=document.createElement('small');meta.textContent='🏆 '+(p.rating??1200)+' · '+(g?'В игре':on?(p.ready_to_play?'В сети':'Не готов'):'Офлайн');meta.style.color=g?'#efbd55':on?'#44c66b':'#9299a8';info.append(name,meta);if(p.rating!==null&&p.rating!==undefined){const r=rankInfo(p.rating);const badgeRow=document.createElement('div');badgeRow.className='ibiRosterRank';const badge=document.createElement('img');badge.src=r.badge;badge.alt='';const text=document.createElement('span');text.textContent=r.current;text.style.color=r.color;badgeRow.append(badge,text);info.append(badgeRow);}const actions=document.createElement('div');actions.className='socialActions';const b=document.createElement('button');b.textContent=g?'Смотреть':'⚔ Пригласить';b.disabled=!g&&!available;b.onclick=()=>g?spectate(g.id):send(p);actions.append(b);const f=friends.find(x=>x.sender===p.id||x.receiver===p.id);const fb=document.createElement('button');fb.className='friendButton';fb.textContent=f?.status==='accepted'?'✓ Друг':f?.status==='pending'?(f.receiver===onlineUser.id?'Принять':'Заявка sent'.replace('sent','отправлена')):'+ Друг';fb.disabled=!!f&&!(f.status==='pending'&&f.receiver===onlineUser.id);fb.onclick=async()=>{fb.disabled=true;try{const res=f?await ibiDB.from('friends').update({status:'accepted'}).eq('id',f.id):await ibiDB.from('friends').insert({sender:onlineUser.id,receiver:p.id,status:'pending'});if(res.error)throw res.error;await refreshRoster()}catch(e){notice(e.message);fb.disabled=false}};actions.append(fb);if(f?.status==='pending'&&f.receiver===onlineUser.id){const no=document.createElement('button');no.className='friendButton';no.textContent='Отклонить';no.onclick=async()=>{const r=await ibiDB.from('friends').update({status:'declined'}).eq('id',f.id);if(r.error)notice(r.error.message);else await refreshRoster()};actions.append(no)}row.append(av,info,actions);list.append(row)}if(!list.children.length)list.textContent='Игроки не найдены';}
 $('duelSearch').oninput=draw;
 async function heartbeat(){if(!onlineUser||document.hidden)return;const r=await ibiDB.from('players').update({last_seen:new Date().toISOString(),online:true}).eq('id',onlineUser.id);if(r.error)notice(r.error.message)}
-async function refreshRoster(){if(loading||!onlineUser)return;loading=true;try{const [p,g,f]=await Promise.all([ibiDB.from('players').select('id,username,avatar,rating,last_seen,ready_to_play').order('rating',{ascending:false}).limit(500),ibiDB.from('games').select('id,player1,player2').eq('status','active'),ibiDB.from('friends').select('*')]);if(p.error)throw p.error;roster=p.data.filter(x=>x.id!==onlineUser.id);games=g.data||[];friends=f.data||[];if(g.error||f.error)notice((g.error||f.error).message);draw()}catch(e){notice('Ошибка списка: '+e.message)}finally{loading=false}}
+async function refreshRoster(){if(loading||!onlineUser||document.hidden||!['home','friends'].some(id=>$(id)?.classList.contains('active')))return;loading=true;try{const [p,g,f]=await Promise.all([ibiDB.from('players').select('id,username,avatar,rating,last_seen,ready_to_play').order('rating',{ascending:false}).limit(500),ibiDB.from('games').select('id,player1,player2').eq('status','active'),ibiDB.from('friends').select('*')]);if(p.error)throw p.error;roster=p.data.filter(x=>x.id!==onlineUser.id);games=g.data||[];friends=f.data||[];if(g.error||f.error)notice((g.error||f.error).message);draw()}catch(e){notice('Ошибка списка: '+e.message)}finally{loading=false}}
 $('readyToggle').onchange=async()=>{const el=$('readyToggle');el.disabled=true;try{await ready();const r=await ibiDB.from('players').update({ready_to_play:el.checked}).eq('id',onlineUser.id);if(r.error)throw r.error;readyValue=el.checked}catch(e){el.checked=readyValue;notice(e.message)}finally{el.disabled=false}};
 async function spectate(id){if(active()||searching||current||outgoing)return notice('Сначала завершите текущую игру');stopOnline();version++;mode='spectate';spectateId=id;onlineGame=null;mySide=0;show('game');async function poll(){if(mode!=='spectate'||spectateId!==id)return;try{const r=await ibiDB.from('games').select('board,turn,status').eq('id',id).single();if(mode!=='spectate'||spectateId!==id)return;if(r.error)throw r.error;board=r.data.board;turn=r.data.turn;selected=null;targets=[];ended=true;render();$('status').textContent='👁 Наблюдение · '+(turn===1?'Ход белых':'Ход чёрных');spectateTimer=setTimeout(poll,1200)}catch(e){$('status').textContent='Наблюдение завершено'}}await poll()}
-const socialShow=show;show=function(id){if(id!=='game'&&mode==='spectate'){clearTimeout(spectateTimer);spectateId=null;mode='bot'}socialShow(id);document.querySelector('#game button.wide').hidden=mode==='spectate'};
+const socialShow=show;show=function(id){if(id!=='game'&&mode==='spectate'){clearTimeout(spectateTimer);spectateId=null;mode='bot'}socialShow(id);if(id==='home'||id==='friends')refreshRoster();document.querySelector('#game button.wide').hidden=mode==='spectate'};
 ready().then(async()=>{const r=await ibiDB.from('players').select('ready_to_play').eq('id',onlineUser.id).single();if(!r.error){readyValue=r.data.ready_to_play;$('readyToggle').checked=readyValue}await heartbeat();await refreshRoster();setInterval(heartbeat,12000);setInterval(refreshRoster,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){heartbeat();refreshRoster()}})}).catch(e=>notice(e.message));
 function close(){current=null;$('duelOverlay').hidden=true;}
 function showInvite(inv,p,sent){current={inv,sent};$('duelName').textContent=p?.username||'Игрок';$('duelRating').textContent='🏆 '+(p?.rating??'—');if(p?.rating!==null&&p?.rating!==undefined){const r=rankInfo(p.rating),img=document.createElement('img');img.className='ibiInviteRank';img.src=r.badge;img.alt='';$('duelRating').append(img,document.createTextNode(' '+r.current));}$('duelDescription').textContent=sent?'Ожидаем ответа соперника':'Хочет сыграть с вами';$('duelType').textContent=inv.ranked?'Рейтинговая дуэль':'Дружеская дуэль';$('duelAvatar').textContent='IBI';if(p?.avatar&&/^https:\/\//i.test(p.avatar)){const img=document.createElement('img');img.src=p.avatar;img.alt='';img.onerror=()=>{$('duelAvatar').textContent='IBI'};$('duelAvatar').replaceChildren(img)}$('duelReject').textContent=sent?'Скрыть':'Отклонить';$('duelAccept').hidden=sent;$('duelOverlay').hidden=false;tick();if(!sent){try{tg?.HapticFeedback?.notificationOccurred('warning')}catch(e){}}}
@@ -1083,7 +1242,7 @@ const settings=document.createElement('div');settings.className='card v3settings
 const overlay=document.createElement('div');overlay.className='v3result';overlay.hidden=true;overlay.innerHTML='<div class="v3panel"><div class="v3trophy"></div><h1></h1><p></p><button class="wide" id="v3close">Продолжить</button></div>';document.body.append(overlay);$('v3close').onclick=()=>{overlay.hidden=true};
 function sparks(x,y,n=12){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<n;i++){const e=document.createElement('i');e.className='v3spark';e.style.cssText=`left:${x}px;top:${y}px;width:7px;height:7px;background:${['#ffd45d','#c28aff','#fff'][i%3]}`;document.body.append(e);const a=i/n*Math.PI*2,r=35+Math.random()*100;e.animate([{transform:'translate(0,0)',opacity:1},{transform:`translate(${Math.cos(a)*r}px,${Math.sin(a)*r+40}px) rotate(200deg)`,opacity:0}],{duration:650}).onfinish=()=>e.remove()}}
 function result(win,draw=false){sound(draw?'draw':win?'win':'lose');overlay.querySelector('.v3trophy').textContent=draw?'🤝':win?'🏆':'⛂';overlay.querySelector('h1').textContent=draw?'Ничья':win?'ПОБЕДА!':'ПОРАЖЕНИЕ';overlay.querySelector('p').textContent=draw?'Равная партия':win?'Отличная партия!':'Следующая партия — новый шанс';overlay.hidden=false;if(win&&!draw)sparks(innerWidth/2,innerHeight/2,36)}
-const baseRender=render;render=function(){const el=$('board');const oldCells=[...el.children];const prev=last;const fresh=lastVersion!==version;const next=board.flat();let removed=[],added=[];if(!fresh&&prev&&prev.length===64&&next.length===64){for(let i=0;i<64;i++){if(prev[i]&&!next[i])removed.push(i);if(!prev[i]&&next[i])added.push(i)}}const rects=oldCells.map(c=>c.getBoundingClientRect());const ghosts=removed.map(i=>oldCells[i]?.querySelector('.piece')?.cloneNode(true));baseRender();if(added.length===1&&removed.length){const dest=added[0],src=removed.find(i=>Math.sign(prev[i])===Math.sign(next[dest]));const piece=el.children[dest]?.querySelector('.piece');if(src!==undefined&&piece&&rects[src]){const r=el.children[dest].getBoundingClientRect(),a=rects[src];piece.animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'translate(0,0)'}],{duration:280,easing:'cubic-bezier(.2,.8,.2,1)'});const hits=removed.filter(i=>i!==src);hits.forEach(i=>{const g=ghosts[removed.indexOf(i)],b=rects[i];if(!g||!b)return;g.style.cssText+=`;position:fixed;left:${b.x+b.width*.11}px;top:${b.y+b.height*.11}px;width:${b.width*.78}px;height:${b.height*.78}px;z-index:999;pointer-events:none`;document.body.append(g);g.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.1) rotate(50deg)'}],{duration:280}).onfinish=()=>g.remove();sparks(b.x+b.width/2,b.y+b.height/2)});const crown=Math.abs(next[dest])>Math.abs(prev[src]);sound(crown?'king':hits.length?'hit':'move');if(crown)sparks(r.x+r.width/2,r.y+r.height/2);buzz()}}if(mode==='online'&&fresh)sound('found');if(mode==='online'&&ended&&!lastEnd&&onlineGame){result(onlineGame.winner===onlineUser?.id,!onlineGame.winner)}last=next.slice();lastVersion=version;lastEnd=ended;};
+const baseRender=render;render=function(){const el=$('board');const oldCells=[...el.children];const prev=last;const fresh=lastVersion!==version;const next=board.flat();let removed=[],added=[];if(!fresh&&prev&&prev.length===64&&next.length===64){for(let i=0;i<64;i++){if(prev[i]&&!next[i])removed.push(i);if(!prev[i]&&next[i])added.push(i)}}const visual=mode==='online'&&ibiMoveVisual?.piece?.isConnected?ibiMoveVisual:null;const rects=added.length===1&&removed.length?Object.fromEntries(removed.map(i=>[i,oldCells[i]?.getBoundingClientRect()])):{};const ghosts=removed.map(i=>oldCells[i]?.querySelector('.piece')?.cloneNode(true));baseRender();if(added.length===1&&removed.length){const dest=added[0],src=removed.find(i=>Math.sign(prev[i])===Math.sign(next[dest]));const piece=el.children[dest]?.querySelector('.piece');if(src!==undefined&&piece&&rects[src]){const r=el.children[dest].getBoundingClientRect(),a=rects[src];if(!(visual&&visual.from===src&&visual.to===dest))piece.animate([{transform:`translate(${a.x-r.x}px,${a.y-r.y}px)`},{transform:'translate(0,0)'}],{duration:mode==='online'?145:280,easing:'cubic-bezier(.2,.8,.2,1)'});const hits=removed.filter(i=>i!==src);hits.forEach(i=>{const g=ghosts[removed.indexOf(i)],b=rects[i];if(!g||!b)return;g.style.cssText+=`;position:fixed;left:${b.x+b.width*.11}px;top:${b.y+b.height*.11}px;width:${b.width*.78}px;height:${b.height*.78}px;z-index:999;pointer-events:none`;document.body.append(g);g.animate([{opacity:1,transform:'scale(1)'},{opacity:0,transform:'scale(.1) rotate(50deg)'}],{duration:mode==='online'?160:280}).onfinish=()=>g.remove();sparks(b.x+b.width/2,b.y+b.height/2)});const crown=Math.abs(next[dest])>Math.abs(prev[src]);sound(crown?'king':hits.length?'hit':'move');if(crown)sparks(r.x+r.width/2,r.y+r.height/2);buzz()}}if(mode==='online'&&fresh)sound('found');if(mode==='online'&&ended&&!lastEnd&&onlineGame){result(onlineGame.winner===onlineUser?.id,!onlineGame.winner)}last=next.slice();lastVersion=version;lastEnd=ended;};
 const baseFinish=finish;finish=function(winner){baseFinish(winner);result(mode==='local'||winner===1,winner===0)};
 const inv=$('duelOverlay');if(inv)new MutationObserver(()=>{if(!inv.hidden&&!$('duelAccept').hidden)sound('invite')}).observe(inv,{attributes:true,attributeFilter:['hidden']});setInterval(()=>{$('searchButton')?.classList.toggle('searching',searching)},250);
 })();
@@ -1435,7 +1594,7 @@ body.ibi8-playing #game{animation:none}
     if(!isOnline())return null;
     if(ctx?.id===onlineGame.id)return ctx;
     const g=onlineGame, uid=onlineUser.id;
-    ctx={id:g.id,uid,side:g.player1===uid?1:-1,state:null,opened:false,busy:null,backend:null,profiles:{},at:performance.now(),ping:null,nextPoll:0,seenMsg:0};
+    ctx={id:g.id,uid,side:g.player1===uid?1:-1,state:null,opened:false,busy:null,backend:null,profiles:{},at:performance.now(),ping:null,nextPoll:0,seenMsg:0,boardRevision:onlineRevision(g)};
     lastOutcome=null; switching=false; info('');
     $('ibi8-result-reopen').hidden=true;
     $('ibi8-draw-prompt').hidden=true;
@@ -1509,7 +1668,7 @@ body.ibi8-playing #game{animation:none}
     gameRender();
     if(!isVisible())return;
     section.dataset.mode=mode;
-    if(isOnline())startCtx();
+    if(isOnline()){const c=startCtx();if(c&&c.boardRevision!==onlineRevision(onlineGame)){c.boardRevision=onlineRevision(onlineGame);c.nextPoll=0;}}
     addCoords();paintPlayers();clock();controls();
     if(isOnline()&&ended&&lastOutcome!==onlineGame.id)openResult();
   };
@@ -1590,6 +1749,7 @@ body.ibi8-playing #game{animation:none}
   }
   async function request(action='poll',value=null){
     const c=ctx;if(!c||!isOnline()||c.id!==onlineGame.id)return false;
+    if((action==='poll'||action==='open')&&onlineBusy)return false;
     if(c.busy){if(action==='poll'||action==='open')return false;await c.busy.catch(()=>{});if(ctx!==c||c.busy)return false;}
     const started=performance.now();
     const promise=(async()=>{
@@ -1602,7 +1762,7 @@ body.ibi8-playing #game{animation:none}
         $('ibi8-ping').textContent=c.ping+' ms';$('ibi8-ping').dataset.level=c.ping<180?'good':c.ping<550?'slow':'bad';
         if((s.game.revision??0)<(onlineGame.revision??0))return true;
         c.state=s;c.at=performance.now();
-        if(s.game.revision!==onlineGame.revision||s.game.status!==onlineGame.status)syncOnline(s.game);
+        if(s.game.revision!==onlineGame.revision||s.game.status!==onlineGame.status)acceptOnlineUpdate(s.game,c.id,onlineToken,'extras');
         const newest=s.messages?.at(-1);
         if(newest&&Number(newest.id)>c.seenMsg){
           if(c.seenMsg&&newest.sender!==c.uid&&!chatVisible)info('Новое сообщение: '+newest.body);
@@ -1626,14 +1786,17 @@ body.ibi8-playing #game{animation:none}
       }
     })();
     c.busy=promise;
-    try{return await promise;}finally{if(c.busy===promise)c.busy=null;c.nextPoll=performance.now()+(c.backend===false?12000:1400);}
+    try{return await promise;}finally{if(c.busy===promise)c.busy=null;const s=c.state;const now=performance.now();
+      const stale=s&&onlineGame?.id===c.id&&onlineRevision(s.game)<onlineRevision(onlineGame);
+      const clockLeft=s?.clock_started?(s.game.turn===1?s.left1:s.left2)-(now-c.at):Infinity;
+      c.nextPoll=now+(c.backend===false?12000:stale?100:!s?1200:ended?1800:!s.clock_started?850:clockLeft<2500?450:2200);}
   }
   function tick(){
     paintSearchCat();
     if(!isVisible())return;
     if(isOnline()){
       const c=startCtx();
-      if(c&&!c.busy&&performance.now()>=c.nextPoll)request(c.opened?'poll':'open');
+      if(c&&!c.busy&&!onlineBusy&&!document.hidden&&performance.now()>=c.nextPoll)request(c.opened?'poll':'open');
       clock();controls();
     }
   }
@@ -1857,7 +2020,7 @@ show=function(id){
 const settings=home.querySelector('.v3settings');
 if(settings)profile.append(settings);
 for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
-const footer=el('p','ibi91-footer','IBI CHECKERS · 9.1');home.append(footer);
+const footer=el('p','ibi91-footer','IBI CHECKERS · 9.2');home.append(footer);
 const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
 for(let i=0;i<navButtons.length;i++){
   const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
@@ -1865,5 +2028,9 @@ for(let i=0;i<navButtons.length;i++){
 }
 })();
 </script>
+<style>
+#game #ibi8-ping[data-transport="live"]{border:1px solid #53d4ad66}
+#game #ibi8-ping[data-transport="fallback"]{border:1px solid #a899be44}
+</style>
 </body>
 </html>
