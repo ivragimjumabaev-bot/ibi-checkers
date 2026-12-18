@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IBI CHECKERS · 9.5</title>
+<title>IBI CHECKERS · 9.5.1</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 
@@ -2639,7 +2639,7 @@ quick.prepend(action('⛂','Друзья и игроки','Онлайн, дуэ�
 const head=document.querySelector('.ibiProfileHead');const pbtn=el('button','ibi9-profile-btn','Профиль ›');pbtn.onclick=()=>show('profile');head.append(pbtn);
 const social=document.querySelector('.social');if(social)$('ibi9-social').append(social);
 const missions=$('missionRows')?.closest('.card');if(missions)$('ibi9-missions').append(missions);
-const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.5');buildTag.style.textAlign='center';$('home').append(buildTag);
+const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.5.1');buildTag.style.textAlign='center';$('home').append(buildTag);
 const topCard=[...$('top').querySelectorAll('.card')].find(a=>a.querySelector('h2')?.textContent==='Мировой рейтинг');if(topCard){topCard.classList.add('ibi9-panel');topCard.innerHTML=`<h2>Мировой рейтинг</h2><p class="ibi9-muted" id="ibi9-top-status">Загрузка…</p><div id="ibi9-top-list"></div>`;$('leagueLadder').before(topCard);}
 $('wallet').innerHTML=`<h1>Баланс</h1><div class="ibi9-panel ibi9-wallet"><small>ИГРОВЫЕ МОНЕТЫ</small><strong><span>✦</span> <span id="ibi9-balance">—</span></strong><button class="ibi9-primary" onclick="show('skins')">Магазин скинов</button></div><div class="ibi9-panel"><h2>Пригласить друзей</h2><p>Поделитесь ссылкой на IBI CHECKERS в Telegram.</p><button class="ibi9-link" onclick="invite()">Поделиться <span>↗</span></button></div><div class="ibi9-panel"><h2>Telegram Stars</h2><p>Пополнение и вывод недоступны — платёжный сервер пока не подключён.</p></div>`;
 function countdown(){const now=new Date(Date.now()+21600000),v=86400000-(now.getUTCHours()*3600000+now.getUTCMinutes()*60000+now.getUTCSeconds()*1000+now.getUTCMilliseconds()),s=Math.floor(v/1000),str=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(a=>String(a).padStart(2,'0')).join(':');$('ibi9-countdown').textContent=str;$('ibi9-home-timer').textContent=str;}countdown();setInterval(countdown,1000);
@@ -2720,7 +2720,7 @@ show=function(id){
 const settings=home.querySelector('.v3settings');
 if(settings)profile.append(settings);
 for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
-const footer=el('p','ibi91-footer','IBI CHECKERS · 9.5');home.append(footer);
+const footer=el('p','ibi91-footer','IBI CHECKERS · 9.5.1');home.append(footer);
 const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
 for(let i=0;i<navButtons.length;i++){
   const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
@@ -2737,10 +2737,13 @@ let ibi95Catalog={ready:false,prices:{},support:'',terms:''},ibi95CatalogTask=nu
 let ibi95WalletMessage='',ibi95HistoryTask=null;
 const ibi95El=id=>document.getElementById(id);
 const ibi95Text=(id,s)=>{const n=ibi95El(id);if(n)n.textContent=s};
+function ibi95Deadline(p,ms,label){
+ let timer;return Promise.race([p,new Promise((_,reject)=>{timer=setTimeout(()=>reject(new Error(label)),ms)})]).finally(()=>clearTimeout(timer));
+}
 async function ibi95Api(action,args={}){
  if(!user||!tg?.initData)throw Error('Откройте игру в Telegram');
- let {data:{session}}=await ibiDB.auth.getSession();
- if(!session||session.user?.app_metadata?.ibi_telegram_id!==telegramId){await connectOnline();session=(await ibiDB.auth.getSession()).data.session;}
+ let {data:{session}}=await ibi95Deadline(ibiDB.auth.getSession(),10000,'Не удалось получить сессию Telegram: тайм-аут');
+ if(!session||session.user?.app_metadata?.ibi_telegram_id!==telegramId){await ibi95Deadline(connectOnline(),18000,'Авторизация Telegram: тайм-аут');session=(await ibi95Deadline(ibiDB.auth.getSession(),10000,'Сессия Telegram: тайм-аут')).data.session;}
  if(!session||session.user?.app_metadata?.ibi_telegram_id!==telegramId||session.user.is_anonymous)throw Error('Не удалось подтвердить аккаунт Telegram');
  const r=await fetch('https://bdxxxezgsnntqnbzkoxu.supabase.co/functions/v1/ibi-stars',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+session.access_token,'apikey':'sb_publishable_99S2WgzV5bQWuA4-9gWzTQ_K7v3f8th'},body:JSON.stringify({action,...args}),signal:typeof AbortSignal.timeout==='function'?AbortSignal.timeout(22000):undefined});
  const j=await r.json().catch(()=>({}));
@@ -2749,13 +2752,15 @@ async function ibi95Api(action,args={}){
 }
 async function ibi95CatalogLoad(){
  if(ibi95CatalogTask)return ibi95CatalogTask;
+ ibi95Text('ibi95-status','Проверяем магазин…');
  ibi95CatalogTask=(async()=>{
   try{
-   const j=await ibi95Api('catalog');
+   const j=await ibi95Deadline(ibi95Api('catalog'),30000,'Магазин не ответил за 30 секунд. Нажмите «Повторить проверку».');
+   if(!j||typeof j.ready!=='boolean'||!Array.isArray(j.prices))throw Error('Сервер вернул неожиданный формат каталога');
    ibi95Catalog={ready:j.ready===true,prices:Object.fromEntries((j.prices||[]).map(x=>[x.skin_id,x.base_price])),terms:j.terms||'',support:j.support||''};
    ibi95Text('ibi95-status',j.ready?'Оплата через Telegram подключена':'Магазин пока закрыт. Скины за победы доступны.');
    ibi95Text('ibi95-support',j.support?'Поддержка: @'+j.support:'Поддержка ещё не настроена');
-  }catch(e){ibi95Catalog.ready=false;ibi95Text('ibi95-status',e.message);}
+  }catch(e){ibi95Catalog.ready=false;ibi95Text('ibi95-status',e.message||'Ошибка загрузки магазина');}
   document.dispatchEvent(new Event('ibi95-catalog')); 
  })().finally(()=>{ibi95CatalogTask=null});
  return ibi95CatalogTask;
@@ -2839,7 +2844,7 @@ async function ibi95Purchase(id,lv,feedback,done){
 }
 const ibi95Wallet=document.getElementById('wallet');
 ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">Telegram Stars</span></header>
-<section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">★</div><h2>IBI Stars Shop</h2><p>Официальная оплата скинов через Telegram</p><div class="ibi95-status" id="ibi95-status" role="status">Проверяем магазин…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><small>Stars списываются из вашего баланса Telegram. Если их недостаточно, Telegram предложит пополнение.</small></section>
+<section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">★</div><h2>IBI Stars Shop</h2><p>Официальная оплата скинов через Telegram</p><div class="ibi95-status" id="ibi95-status" role="status">Проверяем магазин…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><button class="wide secondary" onclick="ibi95CatalogLoad()">Повторить проверку</button><small>Stars списываются из вашего баланса Telegram. Если их недостаточно, Telegram предложит пополнение.</small></section>
 <div class="ibi95-metrics"><section><small>Потрачено (последние 100 операций)</small><b id="ibi95-spent">—</b></section><section><small>Куплено скинов</small><b id="ibi95-owned">—</b></section></div>
 <section class="ibi95-panel"><div class="ibi95-panel-title"><h2>История покупок</h2><button onclick="ibi95History()">Обновить</button></div><div id="ibi95-purchases">Загрузка…</div></section>
 <section class="ibi95-panel"><h3>Пригласить друга</h3><p>Поделитесь игрой с друзьями.</p><button class="wide" onclick="invite()">Поделиться</button></section>
