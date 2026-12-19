@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IBI CHECKERS · 1.0 BETA</title>
+<title>IBI CHECKERS · 1.0.2 BETA</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 
@@ -672,7 +672,7 @@ html.ibi942-no-fx .ibi942-motion,html.ibi942-hidden .ibi942-motion{animation:non
 @media(prefers-reduced-motion:reduce){.ibi942-motion{animation:none!important}}
 
 </style>
-</head>
+<style>#fortune .luck-panel{text-align:center;max-width:480px;margin:auto;padding:20px 12px 24px;border:1px solid #9e65db;border-radius:25px;background:radial-gradient(ellipse at 50% 35%,#512483,#211333 55%,#100c1d);box-shadow:inset 0 0 30px #8542bc44}#fortune h1{font-size:34px;letter-spacing:2px;color:#ffe3a0;text-shadow:0 3px 0 #795018,0 0 20px #edab50;margin:10px 0}.luck-kicker{color:#e3b970;font-size:12px;letter-spacing:3px}.luck-frame{position:relative;width:min(100%,340px);aspect-ratio:1;margin:30px auto 22px;border-radius:50%;padding:12px;background:repeating-conic-gradient(#ffe8a0 0deg 3deg,#94601d 4deg 8deg,#e7ad43 9deg 15deg);box-shadow:0 9px 0 #59350e,0 0 35px #b45bff, inset 0 0 0 4px #ffda7d}.luck-pointer{position:absolute;z-index:4;left:50%;top:-14px;transform:translateX(-50%);width:38px;height:58px;clip-path:polygon(50% 0,100% 35%,50% 100%,0 35%);background:linear-gradient(120deg,#fff6bd,#d39426 55%,#fff2a5);filter:drop-shadow(0 3px 4px #000)}#luck-wheel{width:100%;height:100%;position:relative;border-radius:50%;border:4px solid #f6ce76;background:conic-gradient(from -30deg,#62566d 0deg 60deg,#165b9e 60deg 120deg,#742ab0 120deg 180deg,#a76912 180deg 240deg,#a12463 240deg 300deg,#157f83 300deg 360deg);box-shadow:inset 0 0 35px #0009;transition:transform 5s cubic-bezier(.12,.65,.08,1)}#luck-labels{position:absolute;inset:0;border-radius:50%;background:repeating-conic-gradient(from -30deg,#ffe2a6 0deg 1deg,transparent 1deg 60deg)}.luck-segment{position:absolute;left:50%;top:50%;width:0;height:0;transform:rotate(var(--a))}.luck-segment div{position:absolute;left:-42px;bottom:clamp(48px,19vw,88px);width:84px;color:#fff;font-size:10px;font-weight:bold;text-shadow:0 2px 3px #000}.luck-segment b{display:block;font-size:32px;line-height:1.2;filter:drop-shadow(0 4px 3px #000)}.luck-hub{position:absolute;inset:36%;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 25%,#a95ae8,#301348 65%);border:5px ridge #e7b753;color:#ffe4a0;font-weight:900;font-size:22px;box-shadow:0 5px 10px #000}.luck-spin{background:linear-gradient(#ffe9a2,#c88a26)!important;color:#291807!important;font-weight:900;margin:12px 0}.luck-insta{background:linear-gradient(100deg,#6c32bd,#b32e70)!important}.luck-check{display:block;padding:12px}.luck-panel small{display:block;color:#c8b5d9;line-height:1.5}#luck-result{min-height:54px;color:#ffe5a6;font-weight:bold;padding:8px}nav button{min-width:0;font-size:11px!important}</style></head>
 <body>
 
 <section id="home" class="page active">
@@ -793,11 +793,12 @@ html.ibi942-no-fx .ibi942-motion,html.ibi942-hidden .ibi942-motion{animation:non
 </section>
 
 <div id="duelOverlay" hidden><div class="duelSheet" role="dialog" aria-modal="true" aria-labelledby="duelTitle"><small id="duelTitle">ПРИГЛАШЕНИЕ В ИГРУ</small><div class="duelAvatar" id="duelAvatar">IBI</div><h2 id="duelName"></h2><div class="gold" id="duelRating"></div><p id="duelDescription"></p><b class="purple" id="duelType"></b><div class="duelBar"><div id="duelProgress"></div></div><small id="duelSeconds"></small><div class="duelActions"><button class="secondary" id="duelReject">Отклонить</button><button id="duelAccept">Принять</button></div></div></div>
-<nav>
+<section id="fortune" class="page"><div class="luck-panel"><div class="luck-kicker">✦ IBI EXCLUSIVE ✦</div><h1>LUCKY SPIN</h1><p>Один шанс. Твой скин навсегда.</p><div class="luck-frame"><div class="luck-pointer"></div><div id="luck-wheel"><div id="luck-labels"></div><div class="luck-hub">IBI</div></div></div><div id="luck-result" aria-live="polite">Одна бесплатная попытка на Telegram-аккаунт</div><button class="wide luck-insta" id="luck-instagram">Instagram · @1bragim.ai</button><label class="luck-check"><input type="checkbox" id="luck-confirm"> Я подписался</label><button class="wide luck-spin" id="luck-go" disabled>КРУТИТЬ БЕСПЛАТНО</button><small>Подписка подтверждается на доверии. Без оплаты. Шансы: 30 / 30 / 20 / 12 / 7 / 1% по редкости от обычной до божественной. Если награда недоступна, попытка не расходуется.</small></div></section><nav>
 <button class="active" onclick="show('home')"><span>◉</span>Game</button>
 <button onclick="show('top')"><span>⛀</span>ТОП</button>
 <button onclick="show('skins')"><span>◈</span>Скины</button>
 <button onclick="show('wallet')"><span>☆</span>Баланс</button>
+<button onclick="show('fortune')"><span>✦</span>Фортуна</button>
 </nav>
 
 <script>
@@ -1041,7 +1042,7 @@ function buy(i){if(i!==0){alert('Покупки пока не подключен
 function show(id){
 document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id===id));
 document.querySelectorAll('nav button').forEach((b,i)=>
-b.classList.toggle('active',['home','top','skins','wallet'][i]===(id==='game'?'home':id)));
+b.classList.toggle('active',['home','top','skins','wallet','fortune'][i]===(id==='game'?'home':id)));
 refresh();
 }
 
@@ -2878,5 +2879,12 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.
 function ibiDemoTrainingSkin(){return null;}
 function ibiDemoButton(){return '<p>Платные покупки появятся позже. Открывайте скины за победы!</p>';}
 </script>
-</body>
+<script>
+(()=>{const $=id=>document.getElementById(id), names=['Обычный','Редкий','Эпический','Легенда','Мифический','Божественный'], icons=['♟','◆','🐉','♛','🔥','✦'];let busy=false,used=false,visited=false,angle=0;
+for(let i=0;i<6;i++){const e=document.createElement('div');e.className='luck-segment';e.style.setProperty('--a',i*60+'deg');const d=document.createElement('div'),b=document.createElement('b');b.textContent=icons[i];d.append(b,document.createTextNode(names[i]));e.append(d);$('luck-labels').append(e)}
+function update(){ $('luck-go').disabled=busy||used||!visited||!$('luck-confirm').checked; $('luck-go').textContent=used?'НАГРАДА ПОЛУЧЕНА':busy?'ПОДОЖДИ…':'КРУТИТЬ БЕСПЛАТНО'; }
+$('luck-instagram').onclick=()=>{visited=true;try{if(tg?.openLink)tg.openLink('https://www.instagram.com/1bragim.ai/');else window.open('https://www.instagram.com/1bragim.ai/','_blank','noopener')}catch(e){visited=false}update()};$('luck-confirm').onchange=update;
+function result(j){const id=Number(j.skin_id);return skins[id]?.[0]||('Скин №'+id)}
+$('luck-go').onclick=async()=>{if(busy||used||!visited||!$('luck-confirm').checked)return;busy=true;update();$('luck-result').textContent='Получаем награду с сервера…';try{await connectOnline();const r=await ibiDB.rpc('ibi_spin');if(r.error)throw r.error;const j=r.data;if(!j||j.skin_id==null)throw Error('Некорректный ответ сервера');used=true;if(!j.already_used){const k=Number(j.rarity);if(Number.isInteger(k)&&k>=0&&k<6){angle+=360*6+((360-k*60-angle%360)%360);$('luck-wheel').style.transform='rotate('+angle+'deg)';try{tg?.HapticFeedback?.impactOccurred('medium')}catch{}await new Promise(resolve=>setTimeout(resolve,5100));}}$('luck-result').textContent=(j.already_used?'Твой ранее полученный скин: ':'🎉 Ты выиграл: ')+result(j);try{tg?.HapticFeedback?.notificationOccurred('success')}catch{}try{await ibi95Sync()}catch(e){$('luck-result').textContent+=' · открой каталог повторно для синхронизации';}}catch(e){$('luck-result').textContent='Не удалось получить награду: '+(e.message||'повтори позже');}finally{busy=false;update()}};update();})();
+</script></body>
 </html>
