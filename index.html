@@ -4,7 +4,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IBI CHECKERS · 9.6.5</title>
+<title>IBI CHECKERS · 1.0 BETA</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 
 
@@ -2641,7 +2641,7 @@ quick.prepend(action('⛂','Друзья и игроки','Онлайн, дуэ�
 const head=document.querySelector('.ibiProfileHead');const pbtn=el('button','ibi9-profile-btn','Профиль ›');pbtn.onclick=()=>show('profile');head.append(pbtn);
 const social=document.querySelector('.social');if(social)$('ibi9-social').append(social);
 const missions=$('missionRows')?.closest('.card');if(missions)$('ibi9-missions').append(missions);
-const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.6.5');buildTag.style.textAlign='center';$('home').append(buildTag);
+const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 1.0 BETA');buildTag.style.textAlign='center';$('home').append(buildTag);
 const topCard=[...$('top').querySelectorAll('.card')].find(a=>a.querySelector('h2')?.textContent==='Мировой рейтинг');if(topCard){topCard.classList.add('ibi9-panel');topCard.innerHTML=`<h2>Мировой рейтинг</h2><p class="ibi9-muted" id="ibi9-top-status">Загрузка…</p><div id="ibi9-top-list"></div>`;$('leagueLadder').before(topCard);}
 $('wallet').innerHTML=`<h1>Баланс</h1><div class="ibi9-panel ibi9-wallet"><small>ИГРОВЫЕ МОНЕТЫ</small><strong><span>✦</span> <span id="ibi9-balance">—</span></strong><button class="ibi9-primary" onclick="show('skins')">Магазин скинов</button></div><div class="ibi9-panel"><h2>Пригласить друзей</h2><p>Поделитесь ссылкой на IBI CHECKERS в Telegram.</p><button class="ibi9-link" onclick="invite()">Поделиться <span>↗</span></button></div><div class="ibi9-panel"><h2>Telegram Stars</h2><p>Пополнение и вывод недоступны — платёжный сервер пока не подключён.</p></div>`;
 function countdown(){const now=new Date(Date.now()+21600000),v=86400000-(now.getUTCHours()*3600000+now.getUTCMinutes()*60000+now.getUTCSeconds()*1000+now.getUTCMilliseconds()),s=Math.floor(v/1000),str=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(a=>String(a).padStart(2,'0')).join(':');$('ibi9-countdown').textContent=str;$('ibi9-home-timer').textContent=str;}countdown();setInterval(countdown,1000);
@@ -2722,7 +2722,7 @@ show=function(id){
 const settings=home.querySelector('.v3settings');
 if(settings)profile.append(settings);
 for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
-const footer=el('p','ibi91-footer','IBI CHECKERS · 9.6.5');home.append(footer);
+const footer=el('p','ibi91-footer','IBI CHECKERS · 1.0 BETA');home.append(footer);
 const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
 for(let i=0;i<navButtons.length;i++){
   const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
@@ -2846,9 +2846,9 @@ async function ibi95Purchase(id,lv,feedback,done){
  finally{ibi95Busy=false;done();}
 }
 const ibi95Wallet=document.getElementById('wallet');
-ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">IBI Wallet · 9.6.5</span></header>
-<section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">✦</div><h2>IBI Wallet</h2><p>Ваш игровой баланс</p><strong id="ibi96-balance" style="font-size:40px;color:#ffda82">—</strong><div id="ibi96-status" class="ibi95-status" role="status">Загрузка баланса…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><button class="wide secondary" onclick="ibi96Load()">Обновить баланс</button><button class="wide secondary" onclick="ibi98Diagnostics()">Диагностика кошелька</button><pre id="ibi98-diag" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:12px"></pre></section>
-<section class="ibi95-panel"><h2>Пополнение через Stars</h2><p>1 ⭐ = 1 IBI</p><div id="ibi96-packages" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div><small>Пополнение доступно только тестовому аккаунту. Покупки пока отключены.</small></section>
+ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">IBI Wallet · 1.0 BETA</span></header>
+<section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">✦</div><h2>IBI Wallet</h2><p>Ваш игровой баланс</p><strong id="ibi96-balance" style="font-size:40px;color:#ffda82">—</strong><div id="ibi96-status" class="ibi95-status" role="status">Загрузка баланса…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><button class="wide secondary" onclick="ibi96Load()">Обновить баланс</button></section>
+<section class="ibi95-panel"><h2>Пополнение через Stars</h2><p>1 ⭐ = 1 IBI</p><div id="ibi96-packages" style="display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div><small>Пополнение и платные покупки появятся в следующем обновлении.</small></section>
 <section class="ibi95-panel"><h2>Операции IBI Wallet</h2><div id="ibi96-history">Загрузка…</div></section>
 <div class="ibi95-metrics"><section><small>Потрачено Stars (до 100 операций)</small><b id="ibi95-spent">—</b></section><section><small>Куплено скинов за Stars</small><b id="ibi95-owned">—</b></section></div>
 <section class="ibi95-panel"><div class="ibi95-panel-title"><h2>История Stars</h2><button onclick="ibi95History()">Обновить</button></div><div id="ibi95-purchases">Загрузка…</div></section>
@@ -2861,54 +2861,22 @@ function ibi96Load(){
  const j=await ibi95Deadline(ibi95Api('wallet_status'),30000,'Сервер не ответил. Повторите проверку.');
  if(!j||j.balance==null||!Number.isSafeInteger(Number(j.balance))||Number(j.balance)<0||!Array.isArray(j.history)||!Array.isArray(j.packages))throw Error('Неожиданный ответ кошелька');
  ibi95Text('ibi96-balance',Number(j.balance).toLocaleString('ru-RU')+' IBI');
- ibi95Text('ibi96-status',j.frozen?'Кошелёк заблокирован':j.ready?'Тестовое пополнение доступно':'Баланс получен · платежи отключены');
+ ibi95Text('ibi96-status',j.frozen?'Кошелёк заблокирован':'Баланс получен · платежи отключены');
  const packs=ibi95El('ibi96-packages');packs.replaceChildren();
- for(const n of j.packages){if(!Number.isSafeInteger(n)||n<=0)continue;const b=document.createElement('button');b.disabled=!j.ready;b.style.cssText='padding:12px 4px;font-size:13px';b.onclick=()=>ibi97Topup(n);b.textContent=n+' ⭐';packs.append(b);}
+ for(const n of j.packages){if(!Number.isSafeInteger(n)||n<=0)continue;const b=document.createElement('button');b.disabled=true;b.style.cssText='padding:12px 4px;font-size:13px';b.onclick=()=>ibi97Topup(n);b.textContent=n+' ⭐';packs.append(b);}
  const hist=ibi95El('ibi96-history');hist.replaceChildren();
  if(!j.history.length)hist.textContent='Операций пока нет';
  for(const x of j.history){const line=document.createElement('div');line.className='ibi95-history-row';const a=document.createElement('div'),b=document.createElement('b'),sub=document.createElement('small'),v=document.createElement('strong');b.textContent=x.description||x.operation||'Операция';sub.textContent=x.created_at?new Date(x.created_at).toLocaleString('ru-RU'):'';v.textContent=String(x.amount)+' IBI';a.append(b,sub);line.append(a,v);hist.append(line);}
  }catch(e){ibi95Text('ibi96-balance','—');ibi95Text('ibi96-status',e.message||'Кошелёк недоступен');ibi95Text('ibi96-history','Не удалось загрузить операции');}})().finally(()=>{ibi96Task=null});return ibi96Task;
 }
-async function ibi98Diagnostics(){
- const el=document.getElementById('ibi98-diag');el.textContent='Проверка…';
- try{const j=await ibi95Deadline(ibi95Api('wallet_diagnostics'),30000,'Тайм-аут диагностики');const keys=['enabled','support_valid','webhook_secret_valid','webhook_matches','test_user_matches','wallet_payments_enabled'];el.textContent=keys.map(k=>k+': '+String(j[k])).join('\n');if(j.test_user_matches===true){try{const d=ibiDemoValidate(await ibi95Deadline(ibi95Api('demo_status'),30000,'Тайм-аут demo_status'));ibiDemoRender(d);el.textContent+='\ndemo_status: OK\ndemo_balance: '+d.balance;}catch(e){el.textContent+='\ndemo_status: ERROR · '+e.message;}} }catch(e){el.textContent='Ошибка: '+(e.message||'Диагностика недоступна');}
-}
-let ibi97Busy=false;
-async function ibi97Topup(n){
- if(ibi97Busy)return;
- if(typeof tg?.openInvoice!=='function')return alert('Откройте игру в Telegram');
- if(!confirm('Пополнить '+n+' IBI за '+n+' Stars? Игровые монеты без вывода. Поддержка: @ibragimju.'))return;
- ibi97Busy=true;
- try{
-  const j=await ibi95Api('wallet_topup',{stars:n,accept_terms:true});
-  if(Number(j.amount)!==n||!/^https:\/\/t\.me\//.test(j.url))throw Error('Некорректный счёт');
-  const state=await new Promise((resolve,reject)=>{try{tg.openInvoice(j.url,resolve)}catch(e){reject(e)}});
-  if(state==='paid'||state==='pending')alert('Ожидаем подтверждение сервера. Не оплачивайте повторно.');
-  else if(state==='failed')alert('Оплата не прошла');
-  await ibi96Load();
- }catch(e){alert(e.message||'Пополнение недоступно')}finally{ibi97Busy=false;}
-}
+function ibi97Topup(){alert('Пополнение пока недоступно');}
 const ibi95OldShow=show;
 show=function(id){ibi95OldShow(id);if(id==='wallet'){ibi95CatalogLoad();ibi95History();ibi96Load()}else if(id==='skins'){ibi95CatalogLoad()}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('#wallet.active')){ibi95CatalogLoad();ibi95History();ibi96Load()}});
 </script>
 <script>
-let ibiDemo=null,ibiDemoTask=null,ibiDemoBusy=false,ibiDemoSelected=null;
-function ibiDemoTrainingSkin(){const x=ibiDemoSelected;return x&&ibiDemo?.purchases.some(p=>Number(p.skin_id)===x.skin_id&&Number(p.level)>=x.level)?x:null;}
-function ibiDemoEquip(id,lv){if(!ibiDemo?.purchases.some(p=>Number(p.skin_id)===id&&Number(p.level)>=lv))return;ibiDemoSelected=ibi94NormalizeSkin({skin_id:id,level:lv});document.dispatchEvent(new Event('ibi95-catalog'));}
-function ibiDemoUnequip(){ibiDemoSelected=null;document.dispatchEvent(new Event('ibi95-catalog'));}
-
-const ibiDemoPanel=document.createElement('section');
-ibiDemoPanel.className='ibi95-panel';ibiDemoPanel.hidden=true;
-ibiDemoPanel.innerHTML='<h2>🧪 Тестовый кошелёк</h2><p>Отдельные монеты · без реальных Stars</p><strong id="ibiDemoBalance"></strong><p id="ibiDemoItems"></p><button class="wide secondary" onclick="ibiDemoReset()">Сбросить тест до 1000 IBI</button>';
-ibi95Wallet.prepend(ibiDemoPanel);
-function ibiDemoRender(j){ibiDemo=j;if(!ibiDemoTrainingSkin())ibiDemoSelected=null;ibiDemoPanel.hidden=!j;if(j){ibi95Text('ibiDemoBalance',j.balance+' тестовых IBI');ibi95Text('ibiDemoItems','Тестовых покупок: '+j.purchases.length);}document.dispatchEvent(new Event('ibi95-catalog'));}
-function ibiDemoValidate(j){if(!j||!Number.isInteger(j.balance)||j.balance<0||j.balance>1000||!Array.isArray(j.purchases))throw Error('Некорректный ответ тестового кошелька');return j;}
-function ibiDemoLoad(){if(ibiDemoTask||ibiDemoBusy)return ibiDemoTask;ibiDemoTask=ibi95Api('demo_status').then(j=>ibiDemoRender(ibiDemoValidate(j))).catch(()=>ibiDemoRender(null)).finally(()=>ibiDemoTask=null);return ibiDemoTask;}
-function ibiDemoButton(id,lv,r){const price=ibi95DisplayPrice(id,lv,r);if(!ibiDemo)return '<button class="wide ibi95-buy" disabled>Купить за '+price+' IBI</button><p>Покупки пока отключены</p>';const owned=ibiDemo.purchases.some(x=>Number(x.skin_id)===id&&Number(x.level)>=lv);return '<button class="wide ibi95-buy" '+(owned||ibiDemoBusy||!ibi95Price(id,lv)?'disabled':'')+' onclick="ibiDemoBuy('+id+','+lv+')">'+(owned?'✓ Куплено в тесте':'Тестовая покупка · '+price+' IBI')+'</button>'+(owned?'<button class="wide secondary" onclick="'+(ibiDemoSelected?.skin_id===id&&ibiDemoSelected?.level===lv?'ibiDemoUnequip()':'ibiDemoEquip('+id+','+lv+')')+'">'+(ibiDemoSelected?.skin_id===id&&ibiDemoSelected?.level===lv?'✓ Выбрано для тренировки · снять':'Выбрать для тренировки')+'</button>':'')+'<p>Тестовый баланс: '+ibiDemo.balance+' IBI · без настоящего скина</p>';}
-async function ibiDemoBuy(id,lv){if(!ibiDemo||ibiDemoBusy||!ibi95Price(id,lv))return;if(!confirm('Потратить '+ibi95Price(id,lv)+' тестовых IBI?'))return;ibiDemoBusy=true;try{ibiDemoRender(ibiDemoValidate(await ibi95Api('demo_buy',{skin_id:id,level:lv})));alert('Тестовая покупка сохранена');}catch(e){alert(e.message)}finally{ibiDemoBusy=false;document.dispatchEvent(new Event('ibi95-catalog'));}}
-async function ibiDemoReset(){if(!ibiDemo||ibiDemoBusy||!confirm('Удалить тестовые покупки и вернуть 1000 IBI?'))return;ibiDemoBusy=true;try{ibiDemoRender(ibiDemoValidate(await ibi95Api('demo_reset')))}catch(e){alert(e.message)}finally{ibiDemoBusy=false;document.dispatchEvent(new Event('ibi95-catalog'));}}
-const ibiDemoOldShow=show;show=function(id){ibiDemoOldShow(id);if(id==='wallet'||id==='skins')ibiDemoLoad();};
+function ibiDemoTrainingSkin(){return null;}
+function ibiDemoButton(){return '<p>Платные покупки появятся позже. Открывайте скины за победы!</p>';}
 </script>
 </body>
 </html>
