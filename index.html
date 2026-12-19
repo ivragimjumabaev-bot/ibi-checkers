@@ -1069,7 +1069,8 @@ board=Array.from({length:8},(_,r)=>
 Array.from({length:8},(_,c)=>
 (r+c)%2===1?(r<3?-1:r>4?1:0):0));
 if(m==='bot')ibiInitialPractice();
-show('game');render();
+try{show('game');}catch(e){console.error('Training screen:',e);if(m!=='bot'&&m!=='local')throw e;document.getElementById('game').classList.add('active');document.body.classList.add('ibi8-playing');document.getElementById('ibi8-notice').textContent='Ошибка интерфейса: '+e.message;}
+render();
 }
 
 function moves(r,c,capture){
@@ -1135,6 +1136,7 @@ function ibi94PieceSkin(p){
     if(ibi94GameSkins?.id===onlineGame.id)return ibi94NormalizeSkin(p>0?ibi94GameSkins.white:ibi94GameSkins.black);
     return ibi94Classic();
   }
+  if(mode==='bot'&&p>0&&typeof ibiDemoTrainingSkin==='function'){const demo=ibiDemoTrainingSkin();if(demo)return demo;}
   return (mode==='bot'||mode==='local')&&p>0?ibi94OwnSkin():ibi94Classic();
 }
 function ibi94PaintPiece(piece,p){
@@ -1841,7 +1843,7 @@ async function heartbeat(){if(!onlineUser||document.hidden)return;const r=await 
 async function refreshRoster(){if(loading||!onlineUser||document.hidden||!['home','friends'].some(id=>$(id)?.classList.contains('active')))return;loading=true;try{const [p,g,f]=await Promise.all([ibiDB.from('players').select('id,username,avatar,rating,last_seen,ready_to_play').order('rating',{ascending:false}).limit(500),ibiDB.from('games').select('id,player1,player2').eq('status','active'),ibiDB.from('friends').select('*')]);if(p.error)throw p.error;roster=p.data.filter(x=>x.id!==onlineUser.id);games=g.data||[];friends=f.data||[];if(g.error||f.error)notice((g.error||f.error).message);draw()}catch(e){notice('Ошибка списка: '+e.message)}finally{loading=false}}
 $('readyToggle').onchange=async()=>{const el=$('readyToggle');el.disabled=true;try{await ready();const r=await ibiDB.from('players').update({ready_to_play:el.checked}).eq('id',onlineUser.id);if(r.error)throw r.error;readyValue=el.checked}catch(e){el.checked=readyValue;notice(e.message)}finally{el.disabled=false}};
 async function spectate(id){if(active()||searching||current||outgoing)return notice('Сначала завершите текущую игру');stopOnline();version++;mode='spectate';spectateId=id;onlineGame=null;mySide=0;show('game');async function poll(){if(mode!=='spectate'||spectateId!==id)return;try{const r=await ibiDB.from('games').select('board,turn,status').eq('id',id).single();if(mode!=='spectate'||spectateId!==id)return;if(r.error)throw r.error;board=r.data.board;turn=r.data.turn;selected=null;targets=[];ended=true;render();$('status').textContent='👁 Наблюдение · '+(turn===1?'Ход белых':'Ход чёрных');spectateTimer=setTimeout(poll,1200)}catch(e){$('status').textContent='Наблюдение завершено'}}await poll()}
-const socialShow=show;show=function(id){if(id!=='game'&&mode==='spectate'){clearTimeout(spectateTimer);spectateId=null;mode='bot'}socialShow(id);if(id==='home'||id==='friends')refreshRoster();document.querySelector('#game button.wide').hidden=mode==='spectate'};
+const socialShow=show;show=function(id){if(id!=='game'&&mode==='spectate'){clearTimeout(spectateTimer);spectateId=null;mode='bot'}socialShow(id);if(id==='home'||id==='friends')refreshRoster();{const b=document.querySelector('#game button.wide');if(b)b.hidden=mode==='spectate'}};
 ready().then(async()=>{const r=await ibiDB.from('players').select('ready_to_play').eq('id',onlineUser.id).single();if(!r.error){readyValue=r.data.ready_to_play;$('readyToggle').checked=readyValue}await heartbeat();await refreshRoster();setInterval(heartbeat,12000);setInterval(refreshRoster,5000);document.addEventListener('visibilitychange',()=>{if(!document.hidden){heartbeat();refreshRoster()}})}).catch(e=>notice(e.message));
 function close(){current=null;$('duelOverlay').hidden=true;}
 function showInvite(inv,p,sent){current={inv,sent};$('duelTitle').textContent=inv.rematch_from?'ПОВТОРНАЯ ПАРТИЯ':'ПРИГЛАШЕНИЕ В ИГРУ';$('duelName').textContent=p?.username||'Игрок';$('duelRating').textContent='🏆 '+(p?.rating??'—');if(p?.rating!==null&&p?.rating!==undefined){const r=rankInfo(p.rating),img=document.createElement('img');img.className='ibiInviteRank';img.src=r.badge;img.alt='';$('duelRating').append(img,document.createTextNode(' '+r.current));}$('duelDescription').textContent=sent?'Ожидаем ответа соперника':inv.rematch_from?'Хочет сыграть с вами ещё раз':'Хочет сыграть с вами';$('duelType').textContent=inv.ranked?'Рейтинговая дуэль':'Дружеская дуэль';$('duelAvatar').textContent='IBI';if(p?.avatar&&/^https:\/\//i.test(p.avatar)){const img=document.createElement('img');img.src=p.avatar;img.alt='';img.onerror=()=>{$('duelAvatar').textContent='IBI'};$('duelAvatar').replaceChildren(img)}$('duelReject').textContent=sent?(inv.rematch_from?'Отменить':'Скрыть'):'Отклонить';$('duelAccept').hidden=sent;$('duelOverlay').hidden=false;tick();if(!sent){try{tg?.HapticFeedback?.notificationOccurred('warning')}catch(e){}}}
@@ -2639,7 +2641,7 @@ quick.prepend(action('⛂','Друзья и игроки','Онлайн, дуэ�
 const head=document.querySelector('.ibiProfileHead');const pbtn=el('button','ibi9-profile-btn','Профиль ›');pbtn.onclick=()=>show('profile');head.append(pbtn);
 const social=document.querySelector('.social');if(social)$('ibi9-social').append(social);
 const missions=$('missionRows')?.closest('.card');if(missions)$('ibi9-missions').append(missions);
-const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.6.0');buildTag.style.textAlign='center';$('home').append(buildTag);
+const tcard=document.querySelector('.ibiTournament');tcard.innerHTML=`<div class="ibi9-tournament-home"><span class="ibi9-trophy">✦</span><div><b>Турнир дня</b><small>До завершения <span id="ibi9-home-timer">—</span></small></div><span>›</span></div>`;tcard.setAttribute('role','button');tcard.tabIndex=0;tcard.onclick=()=>show('tournament');tcard.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();show('tournament');}};document.querySelector('.hero.ibiMatch').after(tcard);const buildTag=el('p','ibi9-muted','IBI CHECKERS · 9.6.4');buildTag.style.textAlign='center';$('home').append(buildTag);
 const topCard=[...$('top').querySelectorAll('.card')].find(a=>a.querySelector('h2')?.textContent==='Мировой рейтинг');if(topCard){topCard.classList.add('ibi9-panel');topCard.innerHTML=`<h2>Мировой рейтинг</h2><p class="ibi9-muted" id="ibi9-top-status">Загрузка…</p><div id="ibi9-top-list"></div>`;$('leagueLadder').before(topCard);}
 $('wallet').innerHTML=`<h1>Баланс</h1><div class="ibi9-panel ibi9-wallet"><small>ИГРОВЫЕ МОНЕТЫ</small><strong><span>✦</span> <span id="ibi9-balance">—</span></strong><button class="ibi9-primary" onclick="show('skins')">Магазин скинов</button></div><div class="ibi9-panel"><h2>Пригласить друзей</h2><p>Поделитесь ссылкой на IBI CHECKERS в Telegram.</p><button class="ibi9-link" onclick="invite()">Поделиться <span>↗</span></button></div><div class="ibi9-panel"><h2>Telegram Stars</h2><p>Пополнение и вывод недоступны — платёжный сервер пока не подключён.</p></div>`;
 function countdown(){const now=new Date(Date.now()+21600000),v=86400000-(now.getUTCHours()*3600000+now.getUTCMinutes()*60000+now.getUTCSeconds()*1000+now.getUTCMilliseconds()),s=Math.floor(v/1000),str=[Math.floor(s/3600),Math.floor(s/60)%60,s%60].map(a=>String(a).padStart(2,'0')).join(':');$('ibi9-countdown').textContent=str;$('ibi9-home-timer').textContent=str;}countdown();setInterval(countdown,1000);
@@ -2720,7 +2722,7 @@ show=function(id){
 const settings=home.querySelector('.v3settings');
 if(settings)profile.append(settings);
 for(const node of home.querySelectorAll(':scope > .ibi9-muted'))if(node.textContent.startsWith('IBI CHECKERS ·'))node.remove();
-const footer=el('p','ibi91-footer','IBI CHECKERS · 9.6.0');home.append(footer);
+const footer=el('p','ibi91-footer','IBI CHECKERS · 9.6.4');home.append(footer);
 const navButtons=[...document.querySelectorAll('nav button')],navTypes=['single','medal','skins','coins'];
 for(let i=0;i<navButtons.length;i++){
   const b=navButtons[i],n=el('span','ibi91-nav-icon');n.append(icon(navTypes[i]||'single'));
@@ -2844,7 +2846,7 @@ async function ibi95Purchase(id,lv,feedback,done){
  finally{ibi95Busy=false;done();}
 }
 const ibi95Wallet=document.getElementById('wallet');
-ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">IBI Wallet · 9.6.3</span></header>
+ibi95Wallet.innerHTML=`<header class="ibi95-wallet-head"><h1>Кошелёк</h1><span class="ibi95-wallet-chip">IBI Wallet · 9.6.4</span></header>
 <section class="ibi95-hero"><div class="ibi95-coin" aria-hidden="true">✦</div><h2>IBI Wallet</h2><p>Ваш игровой баланс</p><strong id="ibi96-balance" style="font-size:40px;color:#ffda82">—</strong><div id="ibi96-status" class="ibi95-status" role="status">Загрузка баланса…</div><button class="wide" onclick="show('skins')">Открыть коллекцию</button><button class="wide secondary" onclick="ibi96Load()">Обновить баланс</button><button class="wide secondary" onclick="ibi98Diagnostics()">Диагностика кошелька</button><pre id="ibi98-diag" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;font-size:12px"></pre></section>
 <section class="ibi95-panel"><h2>Пополнение через Stars</h2><p>1 ⭐ = 1 IBI</p><div id="ibi96-packages" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px"></div><small>Пополнение доступно только тестовому аккаунту. Покупки пока отключены.</small></section>
 <section class="ibi95-panel"><h2>Операции IBI Wallet</h2><div id="ibi96-history">Загрузка…</div></section>
@@ -2891,15 +2893,19 @@ show=function(id){ibi95OldShow(id);if(id==='wallet'){ibi95CatalogLoad();ibi95His
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('#wallet.active')){ibi95CatalogLoad();ibi95History();ibi96Load()}});
 </script>
 <script>
-let ibiDemo=null,ibiDemoTask=null,ibiDemoBusy=false;
+let ibiDemo=null,ibiDemoTask=null,ibiDemoBusy=false,ibiDemoSelected=null;
+function ibiDemoTrainingSkin(){const x=ibiDemoSelected;return x&&ibiDemo?.purchases.some(p=>Number(p.skin_id)===x.skin_id&&Number(p.level)>=x.level)?x:null;}
+function ibiDemoEquip(id,lv){if(!ibiDemo?.purchases.some(p=>Number(p.skin_id)===id&&Number(p.level)>=lv))return;ibiDemoSelected=ibi94NormalizeSkin({skin_id:id,level:lv});document.dispatchEvent(new Event('ibi95-catalog'));}
+function ibiDemoUnequip(){ibiDemoSelected=null;document.dispatchEvent(new Event('ibi95-catalog'));}
+
 const ibiDemoPanel=document.createElement('section');
 ibiDemoPanel.className='ibi95-panel';ibiDemoPanel.hidden=true;
 ibiDemoPanel.innerHTML='<h2>🧪 Тестовый кошелёк</h2><p>Отдельные монеты · без реальных Stars</p><strong id="ibiDemoBalance"></strong><p id="ibiDemoItems"></p><button class="wide secondary" onclick="ibiDemoReset()">Сбросить тест до 1000 IBI</button>';
 ibi95Wallet.prepend(ibiDemoPanel);
-function ibiDemoRender(j){ibiDemo=j;ibiDemoPanel.hidden=!j;if(j){ibi95Text('ibiDemoBalance',j.balance+' тестовых IBI');ibi95Text('ibiDemoItems','Тестовых покупок: '+j.purchases.length);}document.dispatchEvent(new Event('ibi95-catalog'));}
+function ibiDemoRender(j){ibiDemo=j;if(!ibiDemoTrainingSkin())ibiDemoSelected=null;ibiDemoPanel.hidden=!j;if(j){ibi95Text('ibiDemoBalance',j.balance+' тестовых IBI');ibi95Text('ibiDemoItems','Тестовых покупок: '+j.purchases.length);}document.dispatchEvent(new Event('ibi95-catalog'));}
 function ibiDemoValidate(j){if(!j||!Number.isInteger(j.balance)||j.balance<0||j.balance>1000||!Array.isArray(j.purchases))throw Error('Некорректный ответ тестового кошелька');return j;}
 function ibiDemoLoad(){if(ibiDemoTask||ibiDemoBusy)return ibiDemoTask;ibiDemoTask=ibi95Api('demo_status').then(j=>ibiDemoRender(ibiDemoValidate(j))).catch(()=>ibiDemoRender(null)).finally(()=>ibiDemoTask=null);return ibiDemoTask;}
-function ibiDemoButton(id,lv,r){const price=ibi95DisplayPrice(id,lv,r);if(!ibiDemo)return '<button class="wide ibi95-buy" disabled>Купить за '+price+' IBI</button><p>Покупки пока отключены</p>';const owned=ibiDemo.purchases.some(x=>Number(x.skin_id)===id&&Number(x.level)>=lv);return '<button class="wide ibi95-buy" '+(owned||ibiDemoBusy||!ibi95Price(id,lv)?'disabled':'')+' onclick="ibiDemoBuy('+id+','+lv+')">'+(owned?'✓ Куплено в тесте':'Тестовая покупка · '+price+' IBI')+'</button><p>Тестовый баланс: '+ibiDemo.balance+' IBI · без настоящего скина</p>';}
+function ibiDemoButton(id,lv,r){const price=ibi95DisplayPrice(id,lv,r);if(!ibiDemo)return '<button class="wide ibi95-buy" disabled>Купить за '+price+' IBI</button><p>Покупки пока отключены</p>';const owned=ibiDemo.purchases.some(x=>Number(x.skin_id)===id&&Number(x.level)>=lv);return '<button class="wide ibi95-buy" '+(owned||ibiDemoBusy||!ibi95Price(id,lv)?'disabled':'')+' onclick="ibiDemoBuy('+id+','+lv+')">'+(owned?'✓ Куплено в тесте':'Тестовая покупка · '+price+' IBI')+'</button>'+(owned?'<button class="wide secondary" onclick="'+(ibiDemoSelected?.skin_id===id&&ibiDemoSelected?.level===lv?'ibiDemoUnequip()':'ibiDemoEquip('+id+','+lv+')')+'">'+(ibiDemoSelected?.skin_id===id&&ibiDemoSelected?.level===lv?'✓ Выбрано для тренировки · снять':'Выбрать для тренировки')+'</button>':'')+'<p>Тестовый баланс: '+ibiDemo.balance+' IBI · без настоящего скина</p>';}
 async function ibiDemoBuy(id,lv){if(!ibiDemo||ibiDemoBusy||!ibi95Price(id,lv))return;if(!confirm('Потратить '+ibi95Price(id,lv)+' тестовых IBI?'))return;ibiDemoBusy=true;try{ibiDemoRender(ibiDemoValidate(await ibi95Api('demo_buy',{skin_id:id,level:lv})));alert('Тестовая покупка сохранена');}catch(e){alert(e.message)}finally{ibiDemoBusy=false;document.dispatchEvent(new Event('ibi95-catalog'));}}
 async function ibiDemoReset(){if(!ibiDemo||ibiDemoBusy||!confirm('Удалить тестовые покупки и вернуть 1000 IBI?'))return;ibiDemoBusy=true;try{ibiDemoRender(ibiDemoValidate(await ibi95Api('demo_reset')))}catch(e){alert(e.message)}finally{ibiDemoBusy=false;document.dispatchEvent(new Event('ibi95-catalog'));}}
 const ibiDemoOldShow=show;show=function(id){ibiDemoOldShow(id);if(id==='wallet'||id==='skins')ibiDemoLoad();};
